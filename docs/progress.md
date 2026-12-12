@@ -113,3 +113,4 @@ system-level by ship week.
 
 Not yet done: PC1/PC2 pattern checks (moved to Milestone 3, because they need replicated runs),
 experiment protocol, results.
+CI: GitHub Actions workflow `ci` on commit abc24a3 completed with conclusion **success** (run 48993753886).
