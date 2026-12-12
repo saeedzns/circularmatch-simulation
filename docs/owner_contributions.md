@@ -16,7 +16,25 @@ exercises separately. Entries below are the owner's words verbatim, or edits the
 | Q5 | Which modelling assumptions do you consider unrealistic? | _pending_ | |
 
 ## Milestone 0 — technical defaults (owner to accept / modify)
-See `docs/research_design.md` §9, decisions D1–D8. Record outcome here.
+See `docs/research_design.md` §11, decisions D1–D13 (rev 2). Record the outcome here.
+These are AI-generated recommendations, not owner decisions, until the owner accepts or edits them.
+
+| Decision | Owner verdict (accept / modify / reject, verbatim) | Date |
+|---|---|---|
+| D1 | _pending_ | |
+| D2 | _pending_ | |
+| D3 | _pending_ | |
+| D4 | _pending_ | |
+| D5 | _pending_ | |
+| D6 | _pending_ | |
+| D7 | _pending_ | |
+| D8 | _pending_ | |
+| D9 | _pending_ | |
+| D10 | _pending_ | |
+| D11 | _pending_ | |
+| D12 | _pending_ | |
+| D13 | _pending_ | |
+
 
 ## Independent exercises
 _none yet_

@@ -1,79 +1,108 @@
-# Literature review (Milestone 0)
+# Literature review (Milestone 0, revision 2)
 
-Status: **partial**. Access was attempted on 2026-12-12 from the project's cloud environment.
-Where only a landing page or nothing was readable, this is stated explicitly. Nothing below
-summarises a text that was not read.
+Scope: a focused review for model design, not a systematic review. Access status for every source is
+in [`source_register.md`](source_register.md). Page numbers are PDF pages of the copy read.
+Only sources marked FULL or SELECTED below are summarised beyond their metadata.
 
-## Access log
+**Correction to revision 1:** revision 1 described doi:10.1057/jos.2012.20 as a hybrid-simulation
+reference. It is Sargent (2013), *Verification and validation of simulation models* (S2). The project
+has **no** reviewed hybrid ABM–SD methodology source. That gap is recorded below.
 
-| Source | What was accessible | Notes |
-|---|---|---|
-| doi:10.1111/jiec.13503 (Journal of Industrial Ecology, Wiley) | **Nothing.** DOI resolves to onlinelibrary.wiley.com, which returned a Cloudflare bot challenge (HTTP 403). | Title, authors and content **not verified**. Owner to supply PDF or abstract if available. |
-| UT research portal: "How circular construction ecosystems grow: an agent-based matchmak…" | **Nothing.** research.utwente.nl returned a Cloudflare bot challenge (HTTP 403). | Only the URL slug is known. Full title, authors, venue and content **not verified**. It *may* be the same work as the JIE DOI; this is unconfirmed. |
-| people.utwente.nl/r.h.bemthuis (staff profile) | **Full public page.** | Read. Summarised below. |
-| doi:10.1057/jos.2012.20 (Journal of Simulation) | **Nothing.** Resolves to tandfonline.com, Cloudflare bot challenge (HTTP 403). | Title, authors and content **not verified**. |
-| USGS record + JASSS article (ODD second update) | **Abstract + citation (USGS) and full open-access text (jasss.org/23/2/7.html).** | Read the abstract and the protocol-structure sections. Not every section was read in depth. |
-| mesa.readthedocs.io/stable | **Landing page** + PyPI metadata. | Latest Mesa on PyPI: 3.5.4, `requires_python >= 3.12`. The API pages are to be consulted during implementation. |
+---
 
-Bot-protection challenges were not circumvented.
+## S1 — Yu, van den Berg & Yazan (2024), *Circular (de)construction matchmaking: A matter of space and time*, JIE — FULL
 
-## What each accessible source contributes
+| Facet | What the paper states (with location) |
+|---|---|
+| **Research problem** | There are few industrial-symbiosis (IS) matchmaking methods for multiple deconstruction and construction projects. The spatial–temporal dynamics of projects cause poor visibility of secondary supply and demand (p1–2). Hubs are proposed to mitigate "(1) different supply–demand timing, (2) infeasible transportation ranges, and (3) unequal supply–demand quantity", citing EC 2020 (p2). There is "a lack of successful evidence" of hub effects (p2). |
+| **Methodology** | ABM following the Salgado & Gilbert (2013) development steps, built in AnyLogic with GIS. Concrete is the only material. An ODD report is supplied as Supporting Information (p3–4). |
+| **Agents** | Main contractors of deconstruction projects (supply) and construction projects (demand) are the agents. Agent architecture uses three simplified "shearing layers" (I stuff, II services/space plan, III site/structure/skin). Deconstruction proceeds I→II→III and construction III→II→I, which makes temporal mismatch explicit (p4). Hubs are modelled as locations/transition points, not decision-making agents (p6). |
+| **Spatial constraints** | Distance along urban routes (OpenStreetMap) is a matching criterion with threshold ΔR_Distance ∈ [0, 2000] m (Table 1, p9). Deconstruction sites are scattered (divergent) while construction is concentrated (convergent) (p8; results p10). |
+| **Temporal constraints** | Requests stay active for a limited **sojourn time** (uniform[1,12] months, Table 1). After sojourn expires the agent moves to the next layer, and agents may rejoin up to a maximum number of rounds (p6). The time unit is 1 month, over a 15-year horizon from 2023 (p8). |
+| **Matching rule** | Threshold matching: \|R_i,k − R_j,k\| ≤ ΔR_k must hold for **all** criteria k (quantity, unit cost, distance), Eq. 1 (p5). New arrivals are matched against the waiting pool first-in–first-out (p6). After a match is determined, both parties accept (assumption list, p10). The match is a pair-level event per layer; partial quantities are not described. |
+| **Hub assumptions** | Hubs (a) give longer sojourn time and (b) apply the distance threshold agent→hub instead of agent→agent, extending range. A pair must "recognize the same hub as the closest hub" (p6). Economic investment, technological feasibility, location feasibility and waste treatment are excluded (p6, p10). No hub capacity is described. The choice to use a hub is stochastic, P_Hub ~ uniform[0,0.2] (Table 1, p9). |
+| **Uncertainty** | Stochastic participation (P_Circular, P_Linear) and quality expressed as the qualified share α ~ uniform[0,0.2] of quantity per layer (p8–9). Cost coefficient β ~ uniform[0.5,1] represents market dynamics (p9–10). Forecasts or information errors are not modelled. |
+| **Experimental design** | Baseline dynamics with "five simulation iterations" and 95% CIs on agent-count curves (Fig. 6 caption, p12). Hub scenarios: maximum hub waiting time 6/8/10/12 months; a joint grid of direct versus hub waiting time; single-hub relocation across 5 sites; and 6 hub combinations (§5.2, p10–14). |
+| **Metrics** | Successful matchmaking rate = agents matched at all three layers / total agents (footnote 2, p12); number of IS connections per hub (p14); agent counts in the program over time. |
+| **Reported findings** (as stated, synthetic/case data) | Supply peaks later than demand, so most agents stay unmatched (p10). Longer waiting time raises the success rate from about 3% to up to 22% across the waiting-time grid, which the authors call "conceptual results" (p12–13). The best hub combination (hubs 1 & 3) reached 17%, and "a larger number of hubs does not necessarily contribute to a higher successful matchmaking rate" (p14). |
+| **Verification & validation** | Results are described as "a preliminary evaluation that ensures the model's rationality under different scenarios" (p10). No empirical validation against observed matches is reported. Limitation 2 says "more empirical evidence needs to be collected to validate simulation results" (p15). |
+| **Limitations (stated)** | (1) No consistent data source; future projects come from municipal plans that may change. (2) Agent decisions are mainly probabilistic. (3) Concrete only, without detailed material characteristics, quality or lifespans (p15). Also: longer waiting implies transaction costs not modelled (p13), and waiting may degrade quality (p14). |
+| **Relevance to CircularMatch** | This is the closest domain precedent. Adopted: direct vs hub-mediated reuse, sojourn-time limits, distance feasibility, scattered supply vs clustered demand, and opposite release/need ordering as a timing-mismatch mechanism. CircularMatch extends this with things S1 explicitly excludes or does not model: hub capacity and costs, divisible partial fulfilment, forecasts with early reservation, more replications with paired comparisons, and group outcomes. Its numbers (Enschede case, months, metres, €/t) are **not** transferred. |
 
-### R.H. Bemthuis, staff profile (University of Twente)
-- He is an assistant professor whose stated interests include multi-agent systems, agent-based
-  simulation, digital twins, logistics simulation and process mining, applied to construction sites
-  and the built environment.
-- The profile describes the project **RE:Match.D**, "Digital matchmaking for reverse logistics in
-  regional infrastructure ecosystems". It names coordination problems that block reuse:
-  "limited coordination, poor visibility of available materials, and missing information on their
-  quality and origin". It also says that "Regional collaboration hubs support material tracking,
-  storage, and coordination."
-- It lists doctoral projects on reverse logistics for a circular built-environment value chain.
-- **Adopted concepts:** digital *matchmaking* of supply and demand as the coordination mechanism;
-  *regional hubs* as storage and coordination points; *visibility* of supply (information) and
-  *quality information* as constraints. These motivate policies P1 (early reservation, i.e. earlier
-  visibility) and P2/P3 (hubs).
-- **Limitation:** a project description is not an empirical source. It gives no parameters, results
-  or model details.
+## S2 — Sargent (2013), *Verification and validation of simulation models*, J. Simulation — FULL
 
-### Grimm et al. (2020), ODD protocol, second update. JASSS 23(2) 7, doi:10.18564/jasss.4259
-- ODD has seven elements: 1 Purpose and patterns; 2 Entities, state variables and scales;
-  3 Process overview and scheduling; 4 Design concepts (11 concepts); 5 Initialization;
-  6 Input data; 7 Submodels.
-- The update adds guidance on stating the *rationale* for design choices. It recommends summary ODDs
-  with full details in supplements, and pointing readers to the relevant code. It also advocates
-  standard descriptions of simulation experiments and links to TRACE for documenting model
-  evaluation.
-- **Adopted:** `docs/odd_protocol.md` will follow the seven elements, include the rationale for
-  each, and point to the code. Model evaluation will be documented in the TRACE spirit, separating
-  conceptual plausibility, verification and (not performed) empirical validation.
+| Facet | Content (journal pages = PDF + 11) |
+|---|---|
+| **Problem** | How to decide whether a simulation model and its results are "correct" for a specific purpose (PDF p1). |
+| **Key definitions** | Verification means "ensuring that the computer program of the computerized model and its implementation are correct". Validation means "substantiation that a model within its domain of applicability possesses a satisfactory range of accuracy consistent with the intended application" (p1). Four parts are distinguished: data validity, conceptual model validation, computerized model verification and operational validation (p3, Fig. 2). |
+| **Techniques relevant here** | Comparison to other models, including analytic simple cases; data relationship correctness (e.g. inventory balance); degenerate tests; extreme-condition tests; internal validity via replications; parameter variability–sensitivity analysis; traces; face validity; structured walkthrough (p5–6). |
+| **Non-observable systems** | When the system cannot be observed, "it is usually not possible to obtain an extremely high degree of confidence"; one should explore model behaviour thoroughly and compare to other valid models (p8, Table 1). |
+| **Statistics** | Hypothesis tests or CIs are preferred over graphs. Simultaneous CIs via the Bonferroni inequality; replication method for data collection (p9). |
+| **Documentation** | Evaluation tables per validity aspect with technique, justification, result and confidence (low/medium/high) (Fig. 7, p11). |
+| **Recommended procedure** | Eight steps, including: specify the acceptable range of accuracy before development; test assumptions; face validity on the conceptual model each iteration; explore model behaviour each iteration; compare with system data if possible; document (p11). |
+| **Relevance** | Provides the vocabulary and structure for `docs/verification.md`. CircularMatch's real system is **not observable** by this project. Operational validation is therefore limited to model-behaviour exploration and comparison with S1 at the level of qualitative patterns. It must not be called empirical validation. Sargent's step 1 (user agreement on the validation approach) can only be partly met: the "user" here is the owner, not industry. |
 
-### Mesa documentation
-- Apache-2 Python ABM framework built around `Model`, `Agent` and `AgentSet`.
-- **Adopted:** Mesa 3.x as a thin agent container (see design D2). Its scheduling, data collection
-  and RNG APIs will be checked against the docs at implementation time, not from memory.
+## S4 — Yu, Yazan, Junjan & Iacob (2022), review of ICT decision-support tools for construction CE, J. Cleaner Production — SELECTED
 
-## Assumptions specific to this prototype (not taken from the literature)
-All numerical parameters, the synthetic region, the material categories, quality grades, the
-contractor size groups, the cost and emission factors, and the four policy definitions are
-modelling choices of this project. None is derived from the sources above.
+| Facet | Content |
+|---|---|
+| **Problem / method** | Systematic review of 62 papers (2010–2021) on ICT-based decision-support tools for construction circular economy (p1–2, §2). |
+| **Modelling & simulation (§3.7, p5–6)** | M&S in this literature is mostly LCA combined with MFA, plus optimisation and multi-criteria simulation. Multi-agent simulation appears for multi-stakeholder coordination. |
+| **Coordination under uncertainty (§5.2.2, p11)** | Most tools are experimental and ignore the supply–demand dynamics of secondary materials. "Waste is not produced upon demand", so supply–demand equilibria are vulnerable. There is "a significant shortage of enterprise decision support systems that can realise fast waste match-makings when circular opportunities emerge and dissolve dynamically". |
+| **Behaviour (§5.3.2, p12)** | Technological viability alone does not motivate collaboration. Actors' willingness to participate and data-sharing concerns matter. |
+| **Relevance** | Motivates the problem framing (uncertainty and timing, not just matching logic). It supports treating participation as a behavioural factor (optional feedback D6), not a fixed constant. It gives no parameters and no V&V method. |
 
-## Limitations of the available literature
-- The two most domain-specific sources (the JIE article and the UT matchmaking ABM) could not be
-  read. The project therefore cannot claim to replicate, extend or improve on them. Any overlap
-  with their design is unverified.
-- The hybrid-simulation reference (JOS 2012) could not be read. Hybrid ABM/stock-flow coupling is
-  designed here from first principles, and it is described modestly as a *simplified stock-flow
-  layer* unless real feedback loops are implemented.
+## S7 — UT vacancy 2686 (CIRCULOGIC) — LANDING (not research evidence)
+States the *intended* project scope: a hybrid model combining SD (material flows, inventories,
+capacity, market growth) with ABM (contractors, demolition companies, suppliers, hubs, logistics
+providers). Interventions named: "regional hubs, early material reservation, shared inventory and
+capacity planning, standardisation, data sharing". It also mentions "conditions and tipping points",
+calibration and validation with stakeholder data, and TNO impact assessment of cost, transport and
+CO₂/NOx. **Use:** scoping relevance only. CircularMatch covers a subset (hubs, early reservation,
+optionally information sharing). It does not do calibration, NOx or stakeholder validation.
 
-## How this project differs (claimed carefully)
-Relative to what could be verified, this prototype's emphasis is methodological:
-a pre-registered paired factorial experiment (reservation × hubs) on common pre-generated
-scenarios; leakage-tested use of imperfect forecasts; a verification suite (mass conservation,
-no future leakage); and group-level fairness and allocation explanations.
-**No novelty claim is made.** The inaccessible works may already contain some or all of these
-elements.
+## S6 — Bemthuis staff page — LANDING
+The RE:Match.D project aims at "digital matchmaking of supply and demand" with "regional
+collaboration hubs" for tracking, storage and coordination. It names barriers: "limited
+coordination, poor visibility of available materials, and missing information on their quality and
+origin". **Use:** these barriers motivate modelling *visibility* (announcement and forecast) and
+*quality uncertainty*. The page contains no methods or results.
 
-## Action for the owner
-If you can download the JIE article, the UT paper or the JOS paper through your university or
-library access, add the PDFs (or paste the abstracts), and this review will be updated.
+## S8 — Grimm et al. (2020), ODD second update — SELECTED
+ODD has seven elements (Purpose and patterns; Entities, state variables and scales; Process
+overview and scheduling; Design concepts; Initialization; Input data; Submodels). The update adds
+design rationale and evaluation, and links to TRACE. **Use:** structure of `docs/odd_protocol.md`.
+The "patterns" element matches the pattern-level plausibility checks proposed in the design (§9).
+
+## Inaccessible (S3 thesis, S5 RE:Match.D paper)
+Not reviewed. Their content may overlap with or go beyond CircularMatch's proposed extensions. No
+claim is made about what they contain.
+
+---
+
+## Synthesis
+
+**What the readable literature supports**
+1. Timing and space are central to reuse failure. S1 models them via sojourn time, distance
+   thresholds and opposite layer ordering. S4 names "opportunities emerge and dissolve dynamically"
+   as an unmet decision-support need.
+2. Hubs act on two dimensions: time (longer sojourn) and space (extended range). Their benefit
+   depends on location, and more hubs is not necessarily better (S1).
+3. Validation of a model of a non-observable, partly hypothetical system is limited to behaviour
+   exploration, comparison with other models, and verification (S2).
+
+**What no reviewed source supports, so it is an independent assumption here**
+- Early reservation based on imperfect forecasts. It is named as an intervention in S7 but not
+  modelled in any reviewed paper.
+- Hub capacity, handling cost and storage-cost accounting (all excluded in S1).
+- Divisible, partial fulfilment.
+- Contractor-size fairness.
+- All numerical parameters.
+- The hybrid ABM–SD coupling method. No methodological hybrid-simulation source was reviewed; if
+  the owner wants one, it must be found and read before claims are made.
+
+**How CircularMatch relates to existing work.** It is best described as a *small, verified,
+statistically analysed variant* of the hub-mediated dynamic matchmaking idea in S1. It adds
+reservation under forecast uncertainty, finite hub capacity and costs, and group-level outcome
+reporting. These are **extensions relative to S1 only**. Because S3 and S5 were not read and no
+systematic search was done, **no novelty claim** is made. See `literature_to_design.md`.
