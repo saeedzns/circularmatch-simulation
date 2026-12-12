@@ -36,7 +36,7 @@ Durable state for resuming work. Only verified facts.
 
 
 
-## Milestone 1 — Minimal simulation (COMPLETE 2026-12-12, pending CI confirmation)
+## Milestone 1 — Minimal simulation (COMPLETE 2026-12-12)
 
 Scope delivered: synthetic scenario generator (all randomness pre-generated; 5 independent
 streams; SHA-256 fingerprint), Mesa 3.5.4 agents (demolition, contractor, coordinator), P0
@@ -56,7 +56,7 @@ Smoke run only (not an experimental result): `cli run --seed 1` →
 74 cohort requests, fulfilment 0.528, discard share 0.549, runtime ≈ 0.013 s.
 
 Not yet done: P1–P3 (reservation, hubs), hub-capacity tests, experiment protocol, results.
-CI status: see the commit's GitHub Actions run (not claimed until confirmed).
+CI: GitHub Actions workflow `ci` on commit 1e67eb1 completed with conclusion **success** (run 48990300489).
 
 Next: Milestone 2 (early reservation with cancellation, regional hubs with capacity, two-leg
 feasibility, strict-hub sensitivity rule, PC1/PC2 checks), after owner review of Milestone 1.
