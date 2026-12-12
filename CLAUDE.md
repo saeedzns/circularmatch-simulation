@@ -24,6 +24,13 @@ University of Twente, TNO or their partners.
 - Deterministic tie-breaking (by id). Units: tonnes, km, weeks, EUR (synthetic), kg CO2e (hypothetical).
 - `ruff check` + `pytest` must pass before commit. Do not claim CI success without a completed run.
 
+## Commands
+```bash
+. .venv/bin/activate   # created with: uv venv -p /usr/bin/python3.12 .venv; uv pip install -r requirements.lock; uv pip install -e . --no-deps
+ruff check . && ruff format --check . && pytest -q
+python -m circularmatch.cli toy
+```
+
 ## Workflow
 - Develop on the session's `claude/...` branch; push with `git push -u origin <branch>`.
 - After each milestone: tests → update `docs/progress.md` → commit → verify remote hash →

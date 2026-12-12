@@ -1,4 +1,8 @@
-# CircularMatch — research design proposal (Milestone 0, revision 2, DRAFT for owner approval)
+# CircularMatch — research design (Milestone 0, revision 2, APPROVED by owner 2026-12-12)
+
+> Approval: the owner reviewed and approved D1–D13 with clarifications and set hypotheses H1–H3
+> (verbatim in `owner_contributions.md`). D4 = FIFO baseline, EDF as sensitivity analysis.
+> Implementation details of the approved clarifications are in `model_design.md`.
 
 All numbers here are **proposed synthetic modelling defaults, not industry facts**. Hypotheses are
 left blank: they come from the owner (`owner_contributions.md`). Literature support for each
@@ -32,7 +36,12 @@ stakeholder fairness?
   sign (indicative "tipping" ranges from one-factor sweeps)?
 - **RQ5** (optional) Does a min-cost-flow allocator change RQ1–RQ3 relative to greedy matching?
 
-*Hypotheses H1–H3 are to be written by the owner after answering Q1–Q5.*
+Hypotheses (owner-approved, not predetermined conclusions):
+- **H1** Early reservation improves timely material fulfilment under moderate forecast uncertainty.
+- **H2** Regional hubs improve timely material fulfilment when substantial spatial or temporal
+  mismatch exists.
+- **H3** Reservation and regional hubs may produce complementary benefits, but their interaction
+  depends on forecast accuracy, storage constraints and transport feasibility.
 
 ## 2. Conceptual model
 Demolition firms release material batches. Each batch is announced first, with a noisy forecast of
