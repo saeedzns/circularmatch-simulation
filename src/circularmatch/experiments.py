@@ -13,6 +13,7 @@ import dataclasses
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import platform
 import stat
@@ -119,6 +120,16 @@ SCENARIOS: dict[str, tuple[str, str, dict, str]] = {
     "pc1_hubsojourn_6": ("pc1_hub_sojourn", "6", {"hub_sojourn_weeks": 6}, "fifo"),
     "pc1_hubsojourn_18": ("pc1_hub_sojourn", "18", {"hub_sojourn_weeks": 18}, "fifo"),
     "pc1_hubsojourn_24": ("pc1_hub_sojourn", "24", {"hub_sojourn_weeks": 24}, "fifo"),
+    # PC1 diagnostic: same sojourn sweep without a capacity limit (S1's hubs are uncapacitated)
+    **{
+        f"pc1u_hubsojourn_{w}": (
+            "pc1_uncapacitated",
+            str(w),
+            {"hub_sojourn_weeks": w, "hub_capacity_tonnes": math.inf},
+            "fifo",
+        )
+        for w in (6, 12, 18, 24)
+    },
     "pc2_1hub": (
         "pc2_hub_layout",
         "1 hub (50,50) x 600 t",

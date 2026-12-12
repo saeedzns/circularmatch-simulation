@@ -328,7 +328,9 @@ def plot_sensitivity(effects: pd.DataFrame, scenarios: dict, path: Path, title: 
     fams = [
         f for f in dict.fromkeys(scenarios[s][0] for s in effects["scenario"]) if f != "reference"
     ]
-    fig, axes = plt.subplots(len(fams), 3, figsize=(11, 1.6 * len(fams) + 0.8), squeeze=False)
+    fig, axes = plt.subplots(
+        len(fams), 3, figsize=(12, 1.7 * len(fams) + 1.0), squeeze=False, sharey="row"
+    )
     ref = effects[effects["scenario"] == "reference"].set_index("contrast")
     for i, fam in enumerate(fams):
         names = ["reference"] + [s for s in effects["scenario"].unique() if scenarios[s][0] == fam]
@@ -348,15 +350,20 @@ def plot_sensitivity(effects: pd.DataFrame, scenarios: dict, path: Path, title: 
             ax.axvline(0, color="k", lw=0.6)
             if con in ref.index:
                 ax.axvline(100 * ref.loc[con, "mean"], color="#999", lw=0.6, ls="--")
-            ax.set_yticks(y, labels, fontsize=7)
+            ax.set_yticks(y, labels if j == 0 else [""] * len(y), fontsize=7)
             if i == 0:
                 ax.set_title(con)
             if j == 0:
                 ax.set_ylabel(fam, fontsize=8)
+            ax.grid(axis="x", lw=0.3, alpha=0.5)
     for ax in axes[-1]:
         ax.set_xlabel("effect on fulfilment (pp)")
-    fig.suptitle(title, fontsize=9)
-    fig.tight_layout()
+    fig.suptitle(
+        title + "\npoint = mean paired effect, bar = CI (reference: Bonferroni "
+        "98.33%, others 95% unadjusted); dashed = reference estimate",
+        fontsize=9,
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
@@ -419,6 +426,94 @@ def plot_cancellations(ctab: pd.DataFrame, path: Path, title: str, scenario="ref
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+
+# ---------------------------------------------------------------- pattern checks (S1)
+PC1_LEVELS = (
+    ("pc1_hubsojourn_6", 6),
+    ("reference", 12),
+    ("pc1_hubsojourn_18", 18),
+    ("pc1_hubsojourn_24", 24),
+)
+PC2_LEVELS = (
+    ("pc2_1hub", "1 hub x 600 t, centre"),
+    ("reference", "2 hubs x 300 t"),
+    ("pc2_4hubs", "4 hubs x 150 t"),
+    ("pc2_2hubs_outer", "2 hubs x 300 t, outer"),
+)
+PC_METRICS = (PRIMARY, "full_fill_share")
+
+
+def _paired_diff(df, sc_a, sc_b, policy, metric, conf=EXPLORATORY_CONF):
+    a = df[(df.scenario == sc_a) & (df.policy == policy)].set_index("seed")[metric]
+    b = df[(df.scenario == sc_b) & (df.policy == policy)].set_index("seed")[metric]
+    d = (b - a).dropna()
+    bs = paired_bootstrap(d.to_numpy(), conf)
+    lo, hi = float(bs["lo"][0]), float(bs["hi"][0])
+    verdict = "higher" if lo > 0 else ("lower" if hi < 0 else "no clear difference")
+    return {
+        "n": len(d),
+        "mean_diff": float(d.mean()),
+        "ci_lo": lo,
+        "ci_hi": hi,
+        "share_env_lower": float((d < -1e-12).mean()),
+        "verdict": verdict,
+    }
+
+
+def pattern_checks(df: pd.DataFrame) -> pd.DataFrame:
+    """PC1 (consecutive hub-sojourn steps) and PC2 (layouts vs the 2-hub reference) for the
+    hub policies P2 and P3: paired differences with 95% bootstrap CIs. Plausibility checks
+    only; results are reported whatever they show."""
+    rows = []
+    have = set(df.scenario)
+    for policy in ("P2", "P3"):
+        for metric in PC_METRICS:
+            if all(sc in have for sc, _ in PC1_LEVELS):
+                for (sa, la), (sb, lb) in zip(PC1_LEVELS[:-1], PC1_LEVELS[1:], strict=True):
+                    rows.append(
+                        {
+                            "check": "PC1",
+                            "policy": policy,
+                            "metric": metric,
+                            "comparison": f"hub sojourn {la} -> {lb} weeks",
+                            **_paired_diff(df, sa, sb, policy, metric),
+                        }
+                    )
+            unc = [(f"pc1u_hubsojourn_{w}", w) for w in (6, 12, 18, 24)]
+            if all(sc in have for sc, _ in unc):
+                for (sa, la), (sb, lb) in zip(unc[:-1], unc[1:], strict=True):
+                    rows.append(
+                        {
+                            "check": "PC1-diagnostic (unlimited capacity)",
+                            "policy": policy,
+                            "metric": metric,
+                            "comparison": f"hub sojourn {la} -> {lb} weeks",
+                            **_paired_diff(df, sa, sb, policy, metric),
+                        }
+                    )
+            if all(sc in have for sc, _ in PC2_LEVELS):
+                for sc, lab in PC2_LEVELS:
+                    if sc != "reference":
+                        rows.append(
+                            {
+                                "check": "PC2",
+                                "policy": policy,
+                                "metric": metric,
+                                "comparison": f"2 hubs x 300 t -> {lab}",
+                                **_paired_diff(df, "reference", sc, policy, metric),
+                            }
+                        )
+                rows.append(
+                    {
+                        "check": "PC2",
+                        "policy": policy,
+                        "metric": metric,
+                        "comparison": "1 hub x 600 t -> 4 hubs x 150 t",
+                        **_paired_diff(df, "pc2_1hub", "pc2_4hubs", policy, metric),
+                    }
+                )
+    return pd.DataFrame(rows)
 
 
 # ---------------------------------------------------------------- whole-run analysis
@@ -501,6 +596,9 @@ def analyse_run(
         stratified_fairness(pd.read_csv(run_dir / "requests.csv.gz")).to_csv(
             out / "fairness_stratified.csv", index=False
         )
+    pcs = pattern_checks(df)
+    if len(pcs):
+        pcs.to_csv(out / "pattern_checks.csv", index=False)
     plan = None
     if stage == "dev" and confirmatory_scenario in conts:
         plan = plan_replications(conts[confirmatory_scenario])
