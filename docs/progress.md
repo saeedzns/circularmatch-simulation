@@ -114,3 +114,71 @@ system-level by ship week.
 Not yet done: PC1/PC2 pattern checks (moved to Milestone 3, because they need replicated runs),
 experiment protocol, results.
 CI: GitHub Actions workflow `ci` on commit abc24a3 completed with conclusion **success** (run 48993753886).
+
+## Milestone 3 — Protocol preparation and development-stage analysis (IN PROGRESS, 2026-12-12)
+
+Owner review of Milestone 2: approved in principle. The five implementation choices were accepted
+(recorded verbatim in `owner_contributions.md`). Instruction: prepare the protocol, run development
+analysis only, and **do not run final evaluation seeds**. None were run.
+
+Delivered (development tooling and draft protocol):
+- **Generator rewritten with keyed random streams** (per event type, week and project) and
+  inverse-CDF transforms. A longer horizon preserves earlier events; policy-side parameters do
+  not change exogenous events; sensitivity changes re-use the same random numbers. Note: every
+  seed now generates a different scenario than in Milestones 1–2.
+- **Cost perspectives:**
+  - `sys_*`: fixed window;
+  - `cohort_*`: attributable to the cohort, including drain deliveries and hub upstream shares;
+  - `unattributed_hub_*`: shared hub costs, reported separately and not allocated.
+
+  A reconciliation identity is tested on every run.
+- **Reservation horizon option** (definition in `experiment_protocol.md` §9). **Lock-in
+  diagnostic** (binding vs independently infeasible). Signed disparities; group cancellation
+  and lock-in shares.
+- **`experiments.py`:**
+  - 39-scenario registry;
+  - paired runs, parallel workers;
+  - versioned read-only result directories with manifests;
+  - failure records;
+  - final-seed guard.
+- **`analysis.py`:**
+  - contrasts and paired bootstrap (20,000 resamples, fixed seed);
+  - replication planning;
+  - policy, fairness, stratified-fairness, cancellation, pattern-check and runtime tables;
+  - plots.
+- CLI `experiment` and `analyse`; matplotlib 3.11.2 added to `requirements.lock`.
+- Draft `docs/experiment_protocol.md` (**DRAFT, awaiting owner approval**).
+
+Verification (actual runs): clean-room install from `requirements.lock` (Python 3.12.3):
+`ruff check .` → All checks passed; `ruff format --check .` → 38 files already formatted;
+`pytest -q` → **905 passed in 17.35s**. CI is recorded below.
+
+Development runs (seeds 1–50; commits b630f15 and 500e443; clean trees):
+- `results/dev/dev-all-20261212T172546Z-b630f15`: 35 scenarios, 1,750 environments, 0
+  failures, exactly one result per policy per environment, 62.5 s wall clock with 4 workers.
+- `results/dev/dev-all-repeat-20261212T172651Z-b630f15`: identical to the above except the
+  timing columns (reproducibility check).
+- `results/dev/dev-pc1-diagnostic-20261212T173007Z-500e443`: PC1 sweep with unlimited hub
+  capacity (code-review diagnostic).
+- A first shakedown run on uncommitted code (dirty tree) was moved out of the repository, so
+  that all kept runs have clean provenance. Two analysis folders that were incomplete or
+  generated before a plotting fix were deleted and regenerated before any commit.
+
+Development-stage findings used for planning (not results):
+- **Replication count:** contrast SDs 0.017–0.023 (90% upper bound 0.020–0.027) need at most 42
+  environments for a ±1 pp Bonferroni CI, so the **minimum of 200 binds (proposed n = 200)**.
+  Expected half-width ≈ 0.45 pp. Runtime ≈ 0.14 s per environment, so the full final run is
+  about 18 CPU-minutes.
+- **Warm-up:** hub inventory is still rising at week 12 (113 t vs a plateau of about 255–290 t
+  from week 20–24). Proposal: warm-up 24 weeks (owner decision).
+- **Reservation horizon 8** was identical to unrestricted on all 50 development seeds
+  (non-binding, given the 6-week announcement lead).
+- **Unattributed hub costs** are large relative to cohort-attributable costs under hub policies,
+  so the cost perspective must always be stated.
+- **PC1** not consistent at the default capacity (longer hub sojourn above 12 weeks slightly lowers
+  fulfilment). It is consistent with unlimited capacity, so the difference is attributed to
+  capacitated hubs. **PC2** consistent. Model not tuned.
+- Development point estimates of the contrasts exist in `results/dev/` (an unavoidable
+  by-product). They are not results, and no protocol choice was changed because of them.
+
+Open owner decisions are listed as **[OWNER DECISION]** in `experiment_protocol.md`.

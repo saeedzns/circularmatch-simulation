@@ -1,8 +1,7 @@
 # CircularMatch: Hybrid Agent-Based Simulation and Trustworthy Decision Support for Circular Construction Logistics
 
-**Status: Milestone 2 complete (policies P0–P3: reactive matching, early reservation, regional
-hubs; stock-flow accounting; verification tests). No experimental results yet: the experiment
-protocol is Milestone 3.**
+**Status: Milestone 2 complete; Milestone 3 protocol drafted and awaiting owner approval
+(development runs only, seeds 1–50). No final evaluation results exist yet.**
 
 An independent portfolio research prototype studying how coordination policies (early reservation,
 regional storage hubs) affect construction-material reuse under uncertainty, using **synthetic data
@@ -18,12 +17,15 @@ pytest -q                                          # verification suite
 python -m circularmatch.cli toy                    # hand-calculated toy example (P0)
 python -m circularmatch.cli toy2 --policy P3       # hand-calculated toy for P0-P3
 python -m circularmatch.cli run --seed 1 --policy P2   # one synthetic scenario
+python -m circularmatch.cli experiment --stage dev --label demo --scenarios reference --seeds 1-5
+python -m circularmatch.cli analyse results/dev/<run_dir>   # tables and plots
 ```
 
 ## Documentation
 - Research design (approved): [docs/research_design.md](docs/research_design.md)
 - Model design, boundary conventions and edge cases: [docs/model_design.md](docs/model_design.md)
 - Hand-calculated examples (P0 and P0–P3): [docs/toy_example.md](docs/toy_example.md)
+- Experiment protocol (DRAFT): [docs/experiment_protocol.md](docs/experiment_protocol.md)
 - Verification status: [docs/verification.md](docs/verification.md)
 - Literature: [review](docs/literature_review.md), [source register](docs/source_register.md),
   [traceability matrix](docs/literature_to_design.md)

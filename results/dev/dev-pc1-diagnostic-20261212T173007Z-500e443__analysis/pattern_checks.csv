@@ -1,0 +1,13 @@
+check,policy,metric,comparison,n,mean_diff,ci_lo,ci_hi,share_env_lower,verdict
+PC1-diagnostic (unlimited capacity),P2,fulfilment_share_qty,hub sojourn 6 -> 12 weeks,50,0.00960622293501707,0.006741277641852489,0.012672154434038461,0.0,higher
+PC1-diagnostic (unlimited capacity),P2,fulfilment_share_qty,hub sojourn 12 -> 18 weeks,50,0.0007900982340097584,0.0002434386586980808,0.001479642352438524,0.0,higher
+PC1-diagnostic (unlimited capacity),P2,fulfilment_share_qty,hub sojourn 18 -> 24 weeks,50,0.0003082385358804296,0.0,0.0009247156076412888,0.0,no clear difference
+PC1-diagnostic (unlimited capacity),P2,full_fill_share,hub sojourn 6 -> 12 weeks,50,0.009772917546211768,0.006800070826519699,0.012960357100963263,0.0,higher
+PC1-diagnostic (unlimited capacity),P2,full_fill_share,hub sojourn 12 -> 18 weeks,50,0.001386749067908487,0.0,0.00359663286474878,0.0,no clear difference
+PC1-diagnostic (unlimited capacity),P2,full_fill_share,hub sojourn 18 -> 24 weeks,50,0.0,0.0,0.0,0.0,no clear difference
+PC1-diagnostic (unlimited capacity),P3,fulfilment_share_qty,hub sojourn 6 -> 12 weeks,50,0.006916603005059003,0.0048939658935258845,0.00927088690075716,0.0,higher
+PC1-diagnostic (unlimited capacity),P3,fulfilment_share_qty,hub sojourn 12 -> 18 weeks,50,0.0007079897610079533,0.0001963176371244739,0.0013703754287543398,0.0,higher
+PC1-diagnostic (unlimited capacity),P3,fulfilment_share_qty,hub sojourn 18 -> 24 weeks,50,9.928776992150001e-05,0.0,0.00029786330976450007,0.0,no clear difference
+PC1-diagnostic (unlimited capacity),P3,full_fill_share,hub sojourn 6 -> 12 weeks,50,0.008160060041188622,0.005669771930033518,0.010841917609812454,0.0,higher
+PC1-diagnostic (unlimited capacity),P3,full_fill_share,hub sojourn 12 -> 18 weeks,50,0.0010517051108720932,0.0002409638554216864,0.002136418969062226,0.0,higher
+PC1-diagnostic (unlimited capacity),P3,full_fill_share,hub sojourn 18 -> 24 weeks,50,0.0,0.0,0.0,0.0,no clear difference

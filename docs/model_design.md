@@ -3,6 +3,11 @@
 Status: implements the **synthetic environment, agents, the 2×2 policy set P0–P3 (reactive
 matching, early reservation, regional hubs), stock-flow accounting and verification tests**.
 P4 (min-cost flow benchmark) is optional and belongs to Milestone 4.
+
+> **P3 scope (owner requirement, M2 review):** P3 combines *direct* reservation with hub routing
+> of *unreserved* material. It does **not** implement hub-mediated reservations (a hub lot cannot
+> be reserved, and a reservation cannot route via a hub). P3 results are not evidence about fully
+> integrated reservation and hub coordination.
 All data are **SYNTHETIC**. The model is **agent-based simulation with stock-flow accounting**,
 not a comprehensive system dynamics model (D6).
 
@@ -89,6 +94,7 @@ in week t. Because expire (4) precedes match (6), material is never matched in i
 | `MatchingCoordinator`, reservation (P1, P3) | Step 5. Requests in FIFO order (same key as above); for each, announced unreleased batches in order of (believed release, direct unit cost, id). Feasible if the coordinator **believes** a ship week exists in `[r, r + onsite_sojourn − 1]`, with believed release `r = max(t, expected_week)`, whose arrival lies in the window; **announced** grade ≥ minimum; distance ≤ D_max; direct unit cost ≤ tolerance. Reserves `min(unreserved need, announced − already reserved)`. Reservations are **direct only** (never via a hub). A reservation is a tag on the batch, not a mass movement. |
 | Reconciliation at release (step 3) | For each active reservation on the released batch: cancel `request_closed` if the request has closed; `quality` if the inspected grade is below the minimum; `timing` if no ship week remains whose arrival fits the window. Then, if reserved tonnes exceed the **actual** quantity, cut the **latest** reservations first (`quantity`, partial cuts allowed). |
 | Fulfilment (step 6) | A released reservation ships in the first week its arrival is ≥ earliest; if arrival would be after the deadline it is cancelled (`timing`). Other cancellations: `onsite_expiry` (step 4 or before hub routing), `deadline` (request closes first). Cancelled tonnes immediately return to the request's open need and the batch's free supply and can be matched reactively in the same week. |
+| Reservation horizon (sensitivity) | `reservation_horizon_weeks = H` (default `None` = unrestricted): a reservation in week t requires the earliest believed feasible ship week ≤ t + H, i.e. the reserved material is expected to leave the site within H weeks of being locked. Rejection reason `beyond_reservation_horizon`. |
 | Hub routing (P2, P3) | Step 7, in week `expiry_week − 1`: unreserved remaining material is sent to hubs. **Relaxed rule (baseline, D10):** fill hubs within D_max in order of distance (ties by id) up to spare capacity. **Strict rule (sensitivity, as in Yu et al. 2024):** only the nearest hub; a hub lot can serve a request only if that hub is also the request's nearest hub. Material that cannot be routed is discarded at expiry. |
 | Reactive matching with hubs | Hub lots are candidate sources like site batches (category, grade, D_max on leg 2, window, cost with the hub unit cost). Supply order: oldest release first, then lowest unit cost, then source id. |
 
@@ -115,9 +121,21 @@ All values are SYNTHETIC design choices. The `[#n]` column refers to `literature
 | Emissions | 0.1 kg CO₂e/tkm and 0.9 kg CO₂e/vkm, both **HYPOTHETICAL** and reported separately | Independent [#25] |
 | Contractors | 12 (6 small, 6 large); large ones are twice as likely to receive a project | Synthetic |
 
-Random streams: `SeedSequence(seed).spawn(5)` gives separate streams for locations, supply, demand,
-forecast errors and quality. The `Scenario.fingerprint()` SHA-256 of all exogenous inputs proves
-that policies are compared on identical environments.
+Random streams (revised in Milestone 3 preparation): `SeedSequence(seed, spawn_key=(stream, week[,
+project]))` gives one stream per event type (demolition count, demolition project, construction
+count, construction project, cluster centres), week and project index. Each project draws a
+fixed-length vector of uniforms, and parameters act through inverse CDFs on them. Consequences
+(all tested in `tests/test_scenario_randomness.py`):
+- a longer horizon keeps every earlier project identical;
+- policy-side parameters leave the exogenous events unchanged;
+- scaled forecast errors re-use the same deviates;
+- quality-error sets are nested, and extra demand only adds projects.
+
+IDs encode the project's start week (`B0012-0S` = week 12, project 0, structural). The
+`Scenario.fingerprint()` SHA-256 of all exogenous inputs, and `prefix_fingerprint(week)` for
+projects starting before a week, show that compared runs share identical environments.
+`ModelConfig.config_hash()` identifies the parameters. Because the generator changed, every
+seed now produces a different scenario than in Milestones 1–2.
 
 ## 8. Stock-flow layer
 See `stocks.py`. Identities are asserted after every week:
@@ -136,10 +154,22 @@ No feedback loop acts on the stocks (D6 off).
 - `allocation_failure_rate`: share of requests receiving nothing.
 - `mean_wait_weeks_per_tonne`: tonne-weighted (arrival − earliest week).
 - `on_time_share_of_delivered`: 1 by construction in P0. It is kept as a check.
-- Transport: `loaded_km`, `vehicle_km`, `tonne_km` (and `tonne_km_hub_legs`); costs: transport,
-  handling, hub storage, logistics (sum). These are **system-level** totals over shipments whose
-  `ship_week` is in the evaluation window (a hub lot may serve a request outside the cohort, so
-  costs cannot be attributed to cohort requests only).
+- Transport, cost and illustrative CO₂e, from separate perspectives (never mixed):
+  - `sys_*`: system level, fixed operating window. Movements whose `ship_week` is in the
+    evaluation window, plus storage charged in those weeks.
+  - `cohort_*`: attributable to cohort requests, in any week including the drain. For
+    hub-delivered tonnes, this includes the pro-rata share of the inbound leg and the storage
+    those tonnes accrued.
+  - `unattributed_hub_*`: whole-run hub costs that no request received (tonnes discarded at a
+    hub or still there at the end).
+  - `horizon_*`: whole-run totals.
+
+  Identity (tested): attributed + unattributed = horizon. See `experiment_protocol.md` §3.
+- Reservation lock-in diagnostic (`model._detect_lockin`, no effect on decisions). Each week,
+  released material reserved for other requests is assessed for each request with unmet need.
+  It counts as **binding** if it passes every criterion; otherwise it is recorded as
+  independently infeasible, with reasons. Group-level lock-in and cancellation shares, and
+  signed (small − large) disparities, are reported.
 - Delivery channels: `delivered_direct_t`, `delivered_from_hub_t`, `delivered_via_reservation_t`.
 - Hubs: `routed_to_hub_t`, `hub_mean_inventory_t`, `hub_mean_utilisation` (NaN without hubs or with
   zero or unlimited capacity).

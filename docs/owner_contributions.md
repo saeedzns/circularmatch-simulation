@@ -129,8 +129,42 @@ Where each requirement is implemented: 1 and 3 → `model_design.md` §3–§5; 
 `experiment_protocol.md` (Milestone 3); 4 → `verification.md`; 5 → `CLAUDE.md`; 6 →
 `literature_to_design.md` and `model_design.md` §7; 7 → this section.
 
+## Milestone 2 review (owner, 2026-12-12)
+"Milestone 2 is approved in principle, subject to the following methodological clarifications."
+
+### 1. Implementation decisions (owner, verbatim)
+"Accept the following implementation choices:
+* Direct-only reservations for the core P1 and P3 policies.
+* Last-shippable-week hub routing.
+* Latest-reservation-first cancellation when realised quantities are insufficient.
+* Immediate reopening of cancelled demand.
+* Reservations represented as labels rather than additional physical stock.
+
+Explicitly document that P3 does not implement hub-mediated reservations. Do not interpret its
+results as evidence about fully integrated reservation and hub coordination.
+
+Retain earlier hub routing and limited reservation horizons as possible sensitivity analyses."
+
+These five choices were proposed by the AI in Milestone 2 and accepted by the owner.
+
+### Owner requirements for the Milestone 3 protocol
+The owner set requirements 2–10 of the review: evaluation boundaries and the two cost
+perspectives; keyed and reproducible randomness; development seeds 1–50 and final seeds from
+10001; at least 200 and at most 1000 replications, with n chosen from development SDs and a
+1 pp half-width target; paired percentile bootstrap with 20,000 resamples and Bonferroni across
+the three contrasts; the sensitivity factors and stress scenarios; the exploratory fairness and
+lock-in analysis; PC1/PC2; outputs and acceptance criteria. These are the owner's own
+requirements; the full text is in the conversation record of 2026-12-12.
+
+### Status of the protocol proposals
+The concrete values and procedures in `experiment_protocol.md` (warm-up proposal, SD
+inflation, bootstrap seed, horizon definition, absolute sensitivity values, stress parameters,
+PC rules, cost-allocation treatment) are **AI-assisted proposals pending the owner's review**.
+They will be recorded here as owner-approved only after that review.
+
 ## Independent exercises
 | Milestone | Exercise | Owner's attempt | Date |
 |---|---|---|---|
 | 0 | Why could P2 show no benefit over P0 without an earliest-acceptance week? | _not submitted_ | |
 | 1 | See `docs/exercises/milestone1.md` | _not submitted_ | |
+| 2 | See `docs/exercises/milestone2.md` | _not submitted_ | |

@@ -22,7 +22,7 @@ The owner's requirement 4 distinguishes three things kept separate here:
 | Mechanisms (sojourn, distance, direct vs hub, quality, ordering) | Literature traceability (`literature_to_design.md`) | Traced to S1 or marked independent | Medium |
 | Assumptions list | Owner review (Milestone 0, Q5) | Approved, with limitations recorded | Low–medium (no domain expert) |
 | Structured walkthrough | Owner reading of `model_design.md` | Pending (Milestone 1 exercise) | — |
-| Pattern-level comparison with S1 | Predeclared checks PC1/PC2 | Milestone 3 (needs replicated runs) | — |
+| Pattern-level comparison with S1 (not validation) | Predeclared checks PC1/PC2, development seeds 1–50 (`experiment_protocol.md` §11) | PC2 consistent. PC1 **not consistent** at the default hub capacity (sojourn > 12 weeks slightly lowers fulfilment); consistent with unlimited capacity, so the difference is attributed to capacitated hubs (a declared deviation). Model not tuned. Final re-run on evaluation seeds pending | Low–medium |
 
 ## 3. Computerized model verification (Milestones 1–2)
 Milestone 1 (2026-12-12): `pytest -q` → 166 passed; five injected bugs each caught.
@@ -63,6 +63,11 @@ eight were caught. The code was restored and re-tested after each mutation.
 | Drain resolves all cohort requests | `test_cohort_requests_resolved_by_end`, `test_drain_covers_latest_cohort_deadline` | ✓ |
 | Hand-calculated examples | `test_toy_example.py` (part 1, P0); `test_toy2_hand_calculation` (part 2, P0–P3) | ✓ |
 | Extreme: zero supply, zero demand, no feasible match, D_max = 0, perfect compatibility | `test_extremes.py` | ✓ |
+| Random streams: identical exogenous events for all policies; no feedback from decisions | `test_all_policies_see_identical_exogenous_events_and_cannot_alter_them`, fingerprint tests | ✓ |
+| Random streams: longer horizon preserves earlier events; policy-side parameters do not regenerate events; common random numbers in sensitivity changes | `tests/test_scenario_randomness.py` | ✓ |
+| Cost attribution identity (cohort + other requests + unattributed hub = whole run); drain deliveries counted | `tests/test_costs_fairness.py` | ✓ |
+| Reservation horizon; lock-in diagnostic (binding vs independently infeasible; no effect on decisions) | `tests/test_costs_fairness.py` | ✓ |
+| Experimental analysis: hand-calculated contrasts, pairing, exclusions, paired bootstrap, confidence levels, replication formula, runner immutability, final-seed guard, reproducibility | `tests/test_analysis_experiments.py` | ✓ |
 | Extreme: unlimited / zero hub capacity | `test_unlimited_hub_capacity_routes_everything_reachable`; zero-capacity equivalence tests | ✓ |
 
 The invariant tests run on a grid of 5 configurations (default, less-structured, slow transport,
@@ -74,4 +79,4 @@ experiment seeds) × 4 policies (P0–P3), with EDF in addition for P0 and P3.
 |---|---|
 | Comparison with real system data | **NOT PERFORMED**: no data |
 | Comparison with other models | Pattern-level only (PC1/PC2 vs S1), planned; this does not count as validation |
-| Model behaviour exploration / sensitivity | Milestone 3 |
+| Model behaviour exploration / sensitivity | Protocol drafted (`experiment_protocol.md`); development runs only. Final evaluation not run |
