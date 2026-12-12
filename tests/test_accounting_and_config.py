@@ -55,6 +55,7 @@ def test_drain_covers_latest_cohort_deadline():
 
 
 def test_default_toml_loads_and_rejects_unknown_keys(tmp_path):
+    assert ModelConfig.from_toml("configs/default.toml") == ModelConfig()
     cfg = ModelConfig.from_toml("configs/default.toml")
     assert cfg.eval_weeks == 52
     bad = tmp_path / "bad.toml"
@@ -74,3 +75,17 @@ def test_metric_cohort_uses_posting_week():
     assert met["n_requests"] == 2  # post weeks 2 and 3 only
     assert met["requested_t"] == 2.0
     assert not math.isnan(met["fulfilment_share_qty"])
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"hub_rule": "nearest"},
+        {"hub_capacity_tonnes": -1.0},
+        {"d_max_km": -5.0},
+        {"hub_sojourn_weeks": 4, "onsite_sojourn_weeks": 4},
+    ],
+)
+def test_config_rejects_invalid_hub_settings(bad):
+    with pytest.raises(ValueError):
+        ModelConfig(**bad)

@@ -7,6 +7,11 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 
+def _tuples(value):
+    """TOML arrays -> (nested) tuples, so configs stay hashable and compare equal."""
+    return tuple(_tuples(v) for v in value) if isinstance(value, list) else value
+
+
 @dataclass(frozen=True)
 class ModelConfig:
     # --- Horizon (weeks); see docs/model_design.md, decision D1 -----------------
@@ -61,6 +66,15 @@ class ModelConfig:
     payload_tonnes: float = 25.0
     empty_return_factor: float = 1.0  # vehicle-km = trips * distance * (1 + factor)
 
+    # --- Regional hubs (P2/P3); D10 --------------------------------------------
+    hub_locations: tuple = ((35.0, 50.0), (65.0, 50.0))  # synthetic positions, km
+    hub_capacity_tonnes: float = 300.0  # per hub; on hand + inbound in transit
+    hub_sojourn_weeks: int = 12
+    hub_inbound_handling_per_t: float = 1.0  # EUR/t
+    hub_outbound_handling_per_t: float = 1.0  # EUR/t
+    hub_storage_cost_per_t_week: float = 0.5  # EUR per tonne-week, charged at end of week
+    hub_rule: str = "relaxed"  # "relaxed" (D10 baseline) or "strict" (Yu et al. 2024 rule)
+
     # --- Illustrative emissions: HYPOTHETICAL factors, not measured values -------
     hypothetical_kg_co2e_per_tkm: float = 0.1
     hypothetical_kg_co2e_per_vkm: float = 0.9
@@ -71,10 +85,24 @@ class ModelConfig:
 
         A cohort request posted in the last evaluation week has deadline at most
         post + max lead + max window and closes the week after. Batches released
-        in the window expire within ``onsite_sojourn_weeks``.
+        in the window leave the system within on-site plus hub sojourn.
         """
         request_tail = self.post_lead_range[1] + self.window_length_range[1] + 1
-        return max(request_tail, self.onsite_sojourn_weeks) + 1
+        supply_tail = self.onsite_sojourn_weeks + self.hub_sojourn_weeks
+        return max(request_tail, supply_tail) + 1
+
+    def __post_init__(self) -> None:
+        if self.hub_rule not in ("relaxed", "strict"):
+            raise ValueError(f"hub_rule must be 'relaxed' or 'strict', not {self.hub_rule!r}")
+        if self.hub_capacity_tonnes < 0 or self.d_max_km < 0:
+            raise ValueError("capacities and distances must be non-negative")
+        if self.hub_sojourn_weeks <= self.onsite_sojourn_weeks:
+            # literature_to_design.md row 2: hubs exist to extend availability (S1, p6)
+            raise ValueError("hub_sojourn_weeks must exceed onsite_sojourn_weeks")
+
+    @property
+    def hub_ids(self) -> tuple[str, ...]:
+        return tuple(f"H{i}" for i in range(len(self.hub_locations)))
 
     @property
     def total_weeks(self) -> int:
@@ -98,8 +126,7 @@ class ModelConfig:
         unknown = set(data) - known
         if unknown:
             raise ValueError(f"Unknown config keys: {sorted(unknown)}")
-        converted = {k: tuple(v) if isinstance(v, list) else v for k, v in data.items()}
-        return cls(**converted)
+        return cls(**{k: _tuples(v) for k, v in data.items()})
 
     @classmethod
     def from_toml(cls, path: str | Path) -> ModelConfig:

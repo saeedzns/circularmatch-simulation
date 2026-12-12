@@ -60,7 +60,7 @@ class Scenario:
         return hashlib.sha256(blob).hexdigest()
 
 
-_STATE_FIELDS = {"remaining", "released", "closed", "posted", "unmet"}
+_STATE_FIELDS = {"remaining", "reserved", "released", "closed", "posted", "unmet"}
 
 
 def _exogenous(d: dict) -> dict:

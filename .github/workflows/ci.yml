@@ -20,4 +20,6 @@ jobs:
       - name: Test
         run: pytest -q
       - name: Toy example
-        run: python -m circularmatch.cli toy
+        run: |
+          python -m circularmatch.cli toy
+          for p in P0 P1 P2 P3; do python -m circularmatch.cli toy2 --policy $p > /dev/null; done

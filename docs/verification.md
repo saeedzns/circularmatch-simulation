@@ -22,13 +22,19 @@ The owner's requirement 4 distinguishes three things kept separate here:
 | Mechanisms (sojourn, distance, direct vs hub, quality, ordering) | Literature traceability (`literature_to_design.md`) | Traced to S1 or marked independent | Medium |
 | Assumptions list | Owner review (Milestone 0, Q5) | Approved, with limitations recorded | Low–medium (no domain expert) |
 | Structured walkthrough | Owner reading of `model_design.md` | Pending (Milestone 1 exercise) | — |
-| Pattern-level comparison with S1 | Predeclared checks PC1/PC2 | Milestone 2–3 | — |
+| Pattern-level comparison with S1 | Predeclared checks PC1/PC2 | Milestone 3 (needs replicated runs) | — |
 
-## 3. Computerized model verification (Milestone 1)
-Run on 2026-12-12 with Python 3.12, `pytest -q`: **166 passed** (see `progress.md` for the exact
-command and output). Mutation check: five deliberately injected bugs (ignoring the quality check,
-expiry off by one, skipping arrival accounting, over-allocating supply, ignoring the deadline)
-were each caught by the suite. The code was then restored and re-tested.
+## 3. Computerized model verification (Milestones 1–2)
+Milestone 1 (2026-12-12): `pytest -q` → 166 passed; five injected bugs each caught.
+
+Milestone 2 (2026-12-12): `pytest -q` → see `progress.md` for the exact count and output. Mutation
+check: eight injected bugs in the reservation and hub logic (cutting the earliest instead of the
+latest reservation on a quantity shortfall, skipping the quality check at release, ignoring hub
+capacity, ignoring the strict hub rule, leaving storage out of the hub unit cost, routing one week
+early, using a stale believed release week, not charging storage). In the first pass, seven were
+caught and the stale-belief bug **was not**; a targeted test
+(`test_overdue_announced_batch_is_believed_to_release_from_now_on`) was added, after which all
+eight were caught. The code was restored and re-tested after each mutation.
 
 | Requirement (project brief §11) | Test(s) | Status |
 |---|---|---|
@@ -37,26 +43,31 @@ were each caught by the suite. The code was then restored and re-tested.
 | No duplicate allocations | `test_no_over_allocation_or_duplicates` | ✓ |
 | No allocation above available supply | same; runtime guard in `model._ship` | ✓ |
 | No fulfilment above requested demand | same | ✓ |
-| Quality compatibility | `test_every_allocation_feasible`; toy R3 | ✓ |
-| Delivery deadline compliance | `test_every_allocation_feasible` | ✓ |
-| Hub capacity limits | — | Milestone 2 |
-| Reservation cancellation and release | — | Milestone 2 |
-| Expired material handling | `test_expired_material_never_allocated_and_discarded_on_time`; toy B2 | ✓ |
+| Quality compatibility | `test_every_delivery_feasible`; toy R3 | ✓ |
+| Delivery deadline compliance | `test_every_delivery_feasible` | ✓ |
+| Hub capacity limits | `test_hub_capacity_never_exceeded_any_week` (every week, capacities 0/15/120), `test_relaxed_rule_uses_second_hub_when_nearest_is_full`, toy2 | ✓ |
+| Reservation cancellation and release | `test_quantity_shortfall_cancels_latest_reservation_first`, `test_cancelled_demand_reopens_and_is_served_reactively_same_week`, `test_delay_beyond_deadline_cancels_and_frees_material`, `test_late_release_inside_horizon_cancels_on_timing`, `test_reservation_tags_bounded_every_week`, reservation closure accounting in `test_invariants.py`, toy2 (P1, P3) | ✓ |
+| Reservations use announcements only | spy on reserve inputs in `test_leakage.py`; `test_overdue_announced_batch_is_believed_to_release_from_now_on` | ✓ |
+| Hub two-leg feasibility and cost | `test_every_delivery_feasible` (recomputes hub unit cost per leg), `test_hub_extends_spatial_reach_via_two_legs`, `test_toy2_hub_lot_unit_cost_in_explanation` | ✓ |
+| Strict vs relaxed hub rule | `test_relaxed_rule_uses_second_hub_when_nearest_is_full`; `small_strict_hubs` invariant variant | ✓ |
+| Policy nesting (equivalences) | zero hub capacity: P2 = P0 and P3 = P1; announcement at release: P1 = P0 and P3 = P2 (shipments identical apart from the policy label) | ✓ |
+| Expired material handling | `test_expiry_exact`; toy B2 | ✓ |
 | Transport and cost accounting | `test_shipment_cost_and_vehicle_accounting`, toy | ✓ |
 | Multi-week transit (in-transit stock) | `test_transport_time_delays_arrival_and_respects_window`, `slow_transport` variant | ✓ |
 | Deterministic reproducibility | `test_deterministic_reproducibility` (4 configs) | ✓ |
 | Common random numbers / scenario immutability | fingerprint tests; `test_running_a_policy_does_not_mutate_scenario` | ✓ |
 | Correct metric denominators | `test_metric_cohort_uses_posting_week`, toy, zero-demand NaN | ✓ |
 | Group fairness calculations | toy group metrics; missing-group NaN | ✓ |
-| Information availability / no future leakage | `test_matcher_only_sees_released_material_and_posted_requests`, `test_perturbing_future_realisations_does_not_change_past_decisions` | ✓ (P0) |
+| Information availability / no future leakage | spies on match and reserve inputs; `test_perturbing_future_realisations_does_not_change_past_decisions` (all four policies, cut-offs 20 and 40) | ✓ (P0–P3) |
 | Agent events vs system stocks | `test_agent_events_match_stocks` | ✓ |
 | Drain resolves all cohort requests | `test_cohort_requests_resolved_by_end`, `test_drain_covers_latest_cohort_deadline` | ✓ |
-| Hand-calculated example | `test_toy_example.py` (`docs/toy_example.md`) | ✓ |
+| Hand-calculated examples | `test_toy_example.py` (part 1, P0); `test_toy2_hand_calculation` (part 2, P0–P3) | ✓ |
 | Extreme: zero supply, zero demand, no feasible match, D_max = 0, perfect compatibility | `test_extremes.py` | ✓ |
-| Extreme: unlimited / zero hub capacity | — | Milestone 2 |
+| Extreme: unlimited / zero hub capacity | `test_unlimited_hub_capacity_routes_everything_reachable`; zero-capacity equivalence tests | ✓ |
 
-The invariant tests run on a grid of 4 configurations (default, less-structured, slow transport,
-tight) × 3 test seeds (101–103, disjoint from experiment seeds) × 2 priority rules (FIFO, EDF).
+The invariant tests run on a grid of 5 configurations (default, less-structured, slow transport,
+tight, small strict hubs with 50% grade misclassification) × 3 test seeds (101–103, disjoint from
+experiment seeds) × 4 policies (P0–P3), with EDF in addition for P0 and P3.
 
 ## 4. Operational validity
 | Item | Status |

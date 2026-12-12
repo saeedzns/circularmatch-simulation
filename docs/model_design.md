@@ -1,13 +1,14 @@
-# Model design (Milestone 1 implementation)
+# Model design (Milestone 2 implementation)
 
-Status: implements the **synthetic environment, agents, P0 reactive FIFO matching, stock-flow
-accounting and verification tests**. Reservation (P1/P3) and hubs (P2/P3) arrive in Milestone 2.
+Status: implements the **synthetic environment, agents, the 2×2 policy set P0–P3 (reactive
+matching, early reservation, regional hubs), stock-flow accounting and verification tests**.
+P4 (min-cost flow benchmark) is optional and belongs to Milestone 4.
 All data are **SYNTHETIC**. The model is **agent-based simulation with stock-flow accounting**,
 not a comprehensive system dynamics model (D6).
 
 Code map: `entities.py` (records), `config.py` (parameters), `environment.py` (scenario
 generator, all randomness), `agents.py` (Mesa agents), `policies.py` (matching rule),
-`model.py` (weekly event loop), `stocks.py` (stock ledger), `metrics.py` (outcomes),
+`model.py` (weekly event loop, reservations, hub lots), `stocks.py` (stock ledger), `metrics.py` (outcomes),
 `toy.py` (hand-calculated example), `cli.py`.
 
 ## 1. Units
@@ -15,17 +16,17 @@ Weeks (integer time), tonnes (t), km (Euclidean in a 100 × 100 km synthetic squ
 EUR, and illustrative kg CO₂e computed with **hypothetical** factors.
 
 ## 2. Weekly event order (week t)
-| Step | What happens | Milestone 1 |
+| Step | What happens | Policies |
 |---|---|---|
-| 1 Announce | Batches with `announce_week = t` become visible as forecasts | Generated, **not used** by P0 |
-| 2 Post | Requests with `post_week = t` open; `open_demand += quantity` | ✓ |
-| 3 Release & inspect | Batches with `actual_week = t` go on site with `actual_quantity` and `inspected_grade` | ✓ |
-| 4 Expire | Batches with `t ≥ expiry_week` are discarded; requests with `t > deadline_week` close and their remainder becomes unmet | ✓ |
-| 5 Reserve | P1/P3 only | Milestone 2 |
-| 6 Match | Coordinator allocates released material to open requests | ✓ (P0) |
-| 7 Route to hub | P2/P3 only | Milestone 2 |
-| 8 Ship & deliver | Shipments created; arrivals for week t booked as delivered | ✓ |
-| 9 Report | Stock snapshot; both identities asserted | ✓ |
+| 1 Announce | Batches with `announce_week ≤ t` are visible as **forecasts** (`AnnouncedBatch`: announced quantity, announced grade, expected week; no realised fields) | used by P1/P3 |
+| 2 Post | Requests with `post_week = t` open; `open_demand += quantity` | all |
+| 3 Release & inspect | Batches with `actual_week = t` go on site with `actual_quantity` and `inspected_grade`; their reservations are **reconciled** (§6) | all |
+| 4 Expire | Site batches with `t ≥ expiry_week` and hub lots with `t ≥ arrival + hub_sojourn` are discarded; requests with `t > deadline_week` close (remainder unmet; open reservations cancelled `deadline`) | all |
+| 5 Reserve | Coordinator reserves announced, unreleased supply for open requests | P1, P3 |
+| 6 Fulfil, then match | Released reserved material is shipped when its arrival enters the window; then reactive matching of unreserved site and hub supply | all |
+| 7 Route to hub | Unreserved, unmatched material in its **last shippable week** is sent to a hub | P2, P3 |
+| 8 Arrivals | Arrivals due in week t are booked as delivered or as hub inventory | all |
+| 9 Report | Storage cost on hub inventory; stock snapshot; both identities asserted | all |
 
 Because release (3) precedes expire (4) and match (6), material released in week t can be matched
 in week t. Because expire (4) precedes match (6), material is never matched in its expiry week.
@@ -43,10 +44,17 @@ in week t. Because expire (4) precedes match (6), material is never matched in i
 | Distance limit | Feasible if `distance ≤ d_max_km` (inclusive) |
 | Quality | Feasible if `inspected_grade ≥ min_grade` (grades 1–3, 3 best) |
 | Cost tolerance | Feasible if `handling_cost + transport_cost_per_tkm × distance ≤ max_unit_cost` (inclusive) |
+| Distance limit with hubs | D_max applies to **each leg** separately (site → hub, hub → request) |
+| Hub lot availability | Shippable in weeks `arrival ≤ t < arrival + hub_sojourn`; discarded at the hub in week `arrival + hub_sojourn` |
+| Hub capacity | `on hand + inbound in transit ≤ capacity` per hub, checked at routing time |
+| Hub unit cost | sunk (origin handling + leg-1 transport + inbound handling, per t) + storage × weeks at hub + outbound handling + leg-2 transport; compared with the request's tolerance |
+| Storage cost | Charged at step 9 of every week on hub inventory (including the arrival week) |
 
 ## 4. Horizon, cohort and drain (D1)
 - `total_weeks = warmup (12) + evaluation (52) + drain`, with
-  `drain = max(max_post_lead + max_window + 1, onsite_sojourn) + 1` (16 weeks by default).
+  `drain = max(max_post_lead + max_window + 1, onsite_sojourn + hub_sojourn) + 1` (17 weeks by
+  default, so `total_weeks = 81`). The supply term covers material that sits on site and then at
+  a hub. The horizon is the same for every policy, so P0–P3 always share one scenario.
 - **Inventory is preserved** across warm-up → evaluation → drain. Nothing is reset; the
   phases are analysis labels only.
 - **Evaluation cohort** = requests with `eval_start ≤ post_week < eval_end`. **Supply cohort** =
@@ -78,6 +86,12 @@ in week t. Because expire (4) precedes match (6), material is never matched in i
 | `ConstructionContractor` | Posts each request at its posting week; accepts any allocation that satisfies §3. |
 | `MatchingCoordinator` (P0) | Each week: (1) order open requests **FIFO by `post_week`, ties by `request_id`** (D4 baseline; `edf` = deadline, then post week, then id, is available for sensitivity runs). (2) For each request, list same-category released batches that pass every criterion in §3. (3) Draw from them **oldest release first, then lowest delivered unit cost, then batch id**, allocating `min(remaining demand, remaining supply)` until the request is met or candidates run out. Partial fulfilment is allowed. Contractor size is never read. |
 
+| `MatchingCoordinator`, reservation (P1, P3) | Step 5. Requests in FIFO order (same key as above); for each, announced unreleased batches in order of (believed release, direct unit cost, id). Feasible if the coordinator **believes** a ship week exists in `[r, r + onsite_sojourn − 1]`, with believed release `r = max(t, expected_week)`, whose arrival lies in the window; **announced** grade ≥ minimum; distance ≤ D_max; direct unit cost ≤ tolerance. Reserves `min(unreserved need, announced − already reserved)`. Reservations are **direct only** (never via a hub). A reservation is a tag on the batch, not a mass movement. |
+| Reconciliation at release (step 3) | For each active reservation on the released batch: cancel `request_closed` if the request has closed; `quality` if the inspected grade is below the minimum; `timing` if no ship week remains whose arrival fits the window. Then, if reserved tonnes exceed the **actual** quantity, cut the **latest** reservations first (`quantity`, partial cuts allowed). |
+| Fulfilment (step 6) | A released reservation ships in the first week its arrival is ≥ earliest; if arrival would be after the deadline it is cancelled (`timing`). Other cancellations: `onsite_expiry` (step 4 or before hub routing), `deadline` (request closes first). Cancelled tonnes immediately return to the request's open need and the batch's free supply and can be matched reactively in the same week. |
+| Hub routing (P2, P3) | Step 7, in week `expiry_week − 1`: unreserved remaining material is sent to hubs. **Relaxed rule (baseline, D10):** fill hubs within D_max in order of distance (ties by id) up to spare capacity. **Strict rule (sensitivity, as in Yu et al. 2024):** only the nearest hub; a hub lot can serve a request only if that hub is also the request's nearest hub. Material that cannot be routed is discarded at expiry. |
+| Reactive matching with hubs | Hub lots are candidate sources like site batches (category, grade, D_max on leg 2, window, cost with the hub unit cost). Supply order: oldest release first, then lowest unit cost, then source id. |
+
 Every shipment stores a structured explanation: priority key, criteria values (distance, arrival,
 unit cost, grades, window, cost tolerance), rank among feasible suppliers, number of feasible
 batches, and counts of rejected same-category candidates by reason.
@@ -107,10 +121,13 @@ that policies are compared on identical environments.
 
 ## 8. Stock-flow layer
 See `stocks.py`. Identities are asserted after every week:
-- supply: `released_cum = on_site + hub + in_transit + delivered + discarded`
+- supply: `released_cum = on_site + to_hub + hub + in_transit + delivered + discarded`
 - demand: `posted_cum = open_demand + in_transit + delivered + unmet`
 
-`hub` is 0 in Milestone 1. No feedback loop acts on the stocks (D6 off).
+`to_hub` is material in transit on leg 1, `in_transit` is material on its way to a request (from
+a site or a hub). Reservations are **tags, not stocks**: `reserved_announced` (on unreleased
+batches) and `reserved_on_site` are reported, and the ledger checks `reserved_on_site ≤ on_site`.
+No feedback loop acts on the stocks (D6 off).
 
 ## 9. Metrics (cohort-based; see `metrics.py`)
 - **Primary:** `fulfilment_share_qty` = delivered t / requested t over the cohort.
@@ -119,13 +136,25 @@ See `stocks.py`. Identities are asserted after every week:
 - `allocation_failure_rate`: share of requests receiving nothing.
 - `mean_wait_weeks_per_tonne`: tonne-weighted (arrival − earliest week).
 - `on_time_share_of_delivered`: 1 by construction in P0. It is kept as a check.
-- Transport: `loaded_km`, `vehicle_km`, `tonne_km`; costs: transport, handling, logistics.
+- Transport: `loaded_km`, `vehicle_km`, `tonne_km` (and `tonne_km_hub_legs`); costs: transport,
+  handling, hub storage, logistics (sum). These are **system-level** totals over shipments whose
+  `ship_week` is in the evaluation window (a hub lot may serve a request outside the cohort, so
+  costs cannot be attributed to cohort requests only).
+- Delivery channels: `delivered_direct_t`, `delivered_from_hub_t`, `delivered_via_reservation_t`.
+- Hubs: `routed_to_hub_t`, `hub_mean_inventory_t`, `hub_mean_utilisation` (NaN without hubs or with
+  zero or unlimited capacity).
+- Reservations: `n_reservations`, `reserved_t`, `reservation_cancelled_t`, cancellation share and
+  cancelled tonnes by reason.
 - Supply cohort: released, reused, discarded, discard share.
 - Groups (small/large) for each request metric, plus absolute disparities.
 
-## 10. Known implementation limitations (Milestone 1)
-- Only P0. Announcements and announced grades are generated but unused.
-- Explanations count rejected candidates only for same-category batches assessed in weeks when the
+## 10. Known implementation limitations (Milestone 2)
+- Reservation is greedy and first-come: an early request can lock supply that a later, more urgent
+  request would need (by design; Q3). There is no re-optimisation of reservations.
+- Reservations are only direct; hub lots cannot be reserved. Contractors cannot reject or renege.
+- Hub routing happens only in the last shippable week; there is no earlier "speculative" routing,
+  no hub-to-hub transfer and no capacity reservation for future inbound material.
+- Explanations count rejected candidates only for same-category sources assessed in weeks when the
   request was open.
 - Euclidean distances; no road network.
 - Greedy matching is not globally optimal and not guaranteed to be monotone in its constraints.

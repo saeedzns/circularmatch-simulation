@@ -6,3 +6,9 @@ d_max_km = 50.0
 onsite_sojourn_weeks = 4
 temporal_ordering = true
 demand_clustering = true
+
+# Regional hubs (P2/P3), D10. Synthetic positions and costs.
+hub_locations = [[35.0, 50.0], [65.0, 50.0]]
+hub_capacity_tonnes = 300.0
+hub_sojourn_weeks = 12
+hub_rule = "relaxed"   # "strict" = nearest hub only (sensitivity)

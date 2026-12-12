@@ -6,8 +6,17 @@ from typing import TYPE_CHECKING
 
 import mesa
 
-from .entities import ConstructionRequest, MaterialBatch
-from .policies import Allocation, reactive_match
+from .entities import AnnouncedBatch, ConstructionRequest, HubLot, MaterialBatch
+from .policies import (
+    POLICIES,
+    Allocation,
+    ReservationDecision,
+    RouteDecision,
+    SupplySource,
+    reactive_match,
+    reserve,
+    route_to_hubs,
+)
 
 if TYPE_CHECKING:
     from .model import CircularMatchModel
@@ -56,20 +65,48 @@ class ConstructionContractor(mesa.Agent):
         return out
 
 
+class StorageHub(mesa.Agent):
+    """Regional hub with finite capacity (on-hand plus inbound tonnes)."""
+
+    def __init__(self, model: CircularMatchModel, hub_id: str, x: float, y: float, capacity: float):
+        super().__init__(model)
+        self.hub_id = hub_id
+        self.x, self.y = x, y
+        self.capacity = capacity
+        self.lots: dict[str, HubLot] = {}
+        self.inbound = 0.0
+
+    @property
+    def inventory(self) -> float:
+        return sum(lot.remaining for lot in self.lots.values())
+
+    @property
+    def spare(self) -> float:
+        return max(0.0, self.capacity - self.inventory - self.inbound)
+
+
 class MatchingCoordinator(mesa.Agent):
-    """Applies the configured allocation rule to the information it is given."""
+    """Applies the configured policy's rules to the information it is given."""
 
     def __init__(self, model: CircularMatchModel, policy: str, priority: str):
         super().__init__(model)
-        if policy != "P0":
-            raise NotImplementedError("Only P0 is implemented in Milestone 1")
+        if policy not in POLICIES:
+            raise ValueError(f"unknown policy {policy!r}")
         self.policy = policy
         self.priority = priority
+        self.uses_reservation, self.uses_hubs = POLICIES[policy]
+
+    def reserve(
+        self, week: int, requests: list[ConstructionRequest], announced: list[AnnouncedBatch]
+    ) -> list[ReservationDecision]:
+        cfg = self.model.cfg
+        return reserve(week, requests, announced, cfg, self.priority, self.policy)
 
     def match(
-        self,
-        week: int,
-        open_requests: list[ConstructionRequest],
-        released_batches: list[MaterialBatch],
+        self, week: int, requests: list[ConstructionRequest], sources: list[SupplySource]
     ) -> list[Allocation]:
-        return reactive_match(week, open_requests, released_batches, self.model.cfg, self.priority)
+        cfg = self.model.cfg
+        return reactive_match(week, requests, sources, cfg, self.priority, self.policy)
+
+    def route(self, week: int, due, spare: dict[str, float]) -> list[RouteDecision]:
+        return route_to_hubs(week, due, spare, self.model.cfg)
