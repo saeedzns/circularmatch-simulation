@@ -224,3 +224,12 @@ def test_analyse_run_end_to_end(tmp_path):
     assert "NOT results" in (out / "summary.md").read_text()
     with pytest.raises(FileExistsError):
         A.analyse_run(run)
+
+
+def test_analyse_run_without_reference_scenario(tmp_path):
+    run = E.run_experiment(
+        "dev", "t", ["hub_strict", "dmax_x0.5"], [1, 2], out_root=tmp_path, run_id="noref"
+    )
+    out = A.analyse_run(run)
+    assert (out / "sensitivity.png").exists() and (out / "effects.csv").exists()
+    assert not (out / "replication_plan.csv").exists()

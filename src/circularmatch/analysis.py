@@ -333,8 +333,11 @@ def plot_sensitivity(effects: pd.DataFrame, scenarios: dict, path: Path, title: 
     )
     ref = effects[effects["scenario"] == "reference"].set_index("contrast")
     for i, fam in enumerate(fams):
-        names = ["reference"] + [s for s in effects["scenario"].unique() if scenarios[s][0] == fam]
-        labels = ["baseline"] + [scenarios[s][1] for s in names[1:]]
+        has_ref = "reference" in set(effects["scenario"])
+        names = (["reference"] if has_ref else []) + [
+            s for s in effects["scenario"].unique() if scenarios[s][0] == fam
+        ]
+        labels = [("baseline" if s == "reference" else scenarios[s][1]) for s in names]
         for j, con in enumerate(CONTRASTS):
             ax = axes[i][j]
             e = effects[effects["contrast"] == con].set_index("scenario").loc[names]
