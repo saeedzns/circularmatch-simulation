@@ -262,6 +262,13 @@ def assess_reservation(view: AnnouncedBatch, req: ConstructionRequest, week: int
     ]
     if not ship_weeks:
         reasons.append("expected_timing")
+    elif (
+        cfg.reservation_horizon_weeks is not None
+        and ship_weeks[0] - week > cfg.reservation_horizon_weeks
+    ):
+        # Reservation horizon: material may be locked only if it is expected to leave the
+        # site within the horizon (earliest believed feasible ship week <= week + horizon).
+        reasons.append("beyond_reservation_horizon")
     details = {
         "distance_km": round(d, 3),
         "expected_week": view.expected_week,

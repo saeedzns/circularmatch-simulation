@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import tomllib
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
@@ -58,6 +60,10 @@ class ModelConfig:
     post_lead_range: tuple = (2, 8)  # weeks between posting and earliest acceptance
     window_length_range: tuple = (2, 6)  # deadline - earliest, weeks
     max_unit_cost_range: tuple = (8.0, 20.0)  # EUR/t delivered tolerance
+    # Demand shock (stress scenarios only): construction project rate multiplied by
+    # ``demand_shock_multiplier`` in weeks [start, end) of ``demand_shock_weeks``.
+    demand_shock_weeks: tuple = ()
+    demand_shock_multiplier: float = 1.0
 
     # --- Transport (D9) -----------------------------------------------------------
     d_max_km: float = 50.0
@@ -74,6 +80,12 @@ class ModelConfig:
     hub_outbound_handling_per_t: float = 1.0  # EUR/t
     hub_storage_cost_per_t_week: float = 0.5  # EUR per tonne-week, charged at end of week
     hub_rule: str = "relaxed"  # "relaxed" (D10 baseline) or "strict" (Yu et al. 2024 rule)
+
+    # --- Reservation horizon (P1/P3 sensitivity) --------------------------------
+    # None = unrestricted. Otherwise a reservation made in week t is allowed only if the
+    # earliest ship week the coordinator believes feasible is <= t + horizon, i.e. reserved
+    # material is expected to leave the site within ``horizon`` weeks of being locked.
+    reservation_horizon_weeks: int | None = None
 
     # --- Illustrative emissions: HYPOTHETICAL factors, not measured values -------
     hypothetical_kg_co2e_per_tkm: float = 0.1
@@ -96,6 +108,10 @@ class ModelConfig:
             raise ValueError(f"hub_rule must be 'relaxed' or 'strict', not {self.hub_rule!r}")
         if self.hub_capacity_tonnes < 0 or self.d_max_km < 0:
             raise ValueError("capacities and distances must be non-negative")
+        if self.reservation_horizon_weeks is not None and self.reservation_horizon_weeks < 0:
+            raise ValueError("reservation_horizon_weeks must be None or >= 0")
+        if self.demand_shock_weeks and len(self.demand_shock_weeks) != 2:
+            raise ValueError("demand_shock_weeks must be () or (start, end)")
         if self.hub_sojourn_weeks <= self.onsite_sojourn_weeks:
             # literature_to_design.md row 2: hubs exist to extend availability (S1, p6)
             raise ValueError("hub_sojourn_weeks must exceed onsite_sojourn_weeks")
@@ -119,6 +135,11 @@ class ModelConfig:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+    def config_hash(self) -> str:
+        """SHA-256 of the canonical JSON of all parameters (manifests, result provenance)."""
+        blob = json.dumps(self.to_dict(), sort_keys=True, default=str).encode()
+        return hashlib.sha256(blob).hexdigest()
 
     @classmethod
     def from_dict(cls, data: dict) -> ModelConfig:

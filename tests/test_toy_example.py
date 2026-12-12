@@ -38,10 +38,10 @@ def test_toy_metrics(toy):
     assert m["full_fill_share"] == pytest.approx(1 / 3)
     assert m["unmet_t"] == 25.0
     assert m["discarded_t"] == 10.0
-    assert m["tonne_km"] == pytest.approx(1300.0)
-    assert m["vehicle_km"] == pytest.approx(160.0)
-    assert m["transport_cost"] == pytest.approx(130.0)
-    assert m["handling_cost"] == pytest.approx(150.0)
+    assert m["sys_tonne_km"] == pytest.approx(1300.0)
+    assert m["sys_vehicle_km"] == pytest.approx(160.0)
+    assert m["sys_transport_cost"] == pytest.approx(130.0)
+    assert m["sys_handling_cost"] == pytest.approx(150.0)
     assert m["mean_wait_weeks_per_tonne"] == pytest.approx(20 / 30)
     assert m["groups"]["small"]["fulfilment_share_qty"] == pytest.approx(20 / 35)
     assert m["groups"]["large"]["fulfilment_share_qty"] == pytest.approx(0.5)

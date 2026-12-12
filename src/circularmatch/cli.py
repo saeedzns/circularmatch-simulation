@@ -25,7 +25,41 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--seed", type=int, required=True)
     run.add_argument("--config", default=None)
     run.add_argument("--priority", choices=["fifo", "edf"], default="fifo")
+    exp = sub.add_parser("experiment", help="run paired replications (dev or final stage)")
+    exp.add_argument("--stage", choices=["dev", "final"], required=True)
+    exp.add_argument("--label", required=True)
+    exp.add_argument("--scenarios", default="all", help="comma-separated names or 'all'")
+    exp.add_argument("--seeds", required=True, help="e.g. 1-50 or 1,2,3")
+    exp.add_argument("--workers", type=int, default=1)
+    exp.add_argument("--confirm-final", action="store_true")
+    ana = sub.add_parser("analyse", help="tables, plots and summary for a result directory")
+    ana.add_argument("run_dir")
     args = parser.parse_args(argv)
+
+    if args.cmd == "experiment":
+        from .experiments import SCENARIOS, run_experiment
+
+        names = list(SCENARIOS) if args.scenarios == "all" else args.scenarios.split(",")
+        if "-" in args.seeds:
+            lo, hi = map(int, args.seeds.split("-"))
+            seeds = range(lo, hi + 1)
+        else:
+            seeds = [int(x) for x in args.seeds.split(",")]
+        out = run_experiment(
+            args.stage,
+            args.label,
+            names,
+            seeds,
+            workers=args.workers,
+            confirm_final=args.confirm_final,
+        )
+        print(out)
+        return
+    if args.cmd == "analyse":
+        from .analysis import analyse_run
+
+        print(analyse_run(args.run_dir))
+        return
 
     if args.cmd == "toy":
         model = CircularMatchModel(build_toy_scenario()).run(6)

@@ -19,7 +19,7 @@ import mesa
 from .agents import ConstructionContractor, DemolitionCompany, MatchingCoordinator, StorageHub
 from .entities import AnnouncedBatch, HubLot, Reservation, Shipment
 from .environment import Scenario
-from .policies import SupplySource, dist, transport_weeks
+from .policies import SupplySource, assess, dist, transport_weeks
 from .stocks import StockLedger
 
 TOL = 1e-9
@@ -59,6 +59,7 @@ class CircularMatchModel(mesa.Model):
             for f in self.scenario.contractors
         ]
         self.coordinator = MatchingCoordinator(self, policy, priority)
+        self.lockin_records: list[dict] = []  # diagnostics, see _detect_lockin
         self.hubs: dict[str, StorageHub] = {}
         if self.coordinator.uses_hubs:
             for hid, (hx, hy) in zip(self.cfg.hub_ids, self.cfg.hub_locations, strict=True):
@@ -128,6 +129,8 @@ class CircularMatchModel(mesa.Model):
             self._reserve(t)
         self._fulfil_reservations(t)
         self._reactive_match(t)
+        if self.coordinator.uses_reservation:
+            self._detect_lockin(t)
         if self.coordinator.uses_hubs:
             self._route(t)
         self._arrivals(t)
@@ -352,6 +355,53 @@ class CircularMatchModel(mesa.Model):
                     a.arrival_week,
                     handling,
                     a.explanation,
+                )
+
+    def _detect_lockin(self, t: int) -> None:
+        """Diagnostic only (no effect on decisions): after matching, for every open request
+        with unmet unreserved need, look at released material reserved for *other* requests.
+        If that material would pass every criterion (category, grade, distance, window, cost)
+        for this request this week, the reservation is the **binding obstacle** (lock-in).
+        Otherwise the reasons that independently block it are recorded."""
+        for req in self._open_request_list():
+            need = req.unreserved_need
+            if need <= TOL:
+                continue
+            for bid in sorted(self.on_site):
+                b = self.on_site[bid]
+                if b.category != req.category or b.reserved <= TOL or t >= b.expiry_week:
+                    continue
+                own = sum(
+                    r.tonnes
+                    for r in self._active_reservations(batch_id=bid)
+                    if r.request_id == req.request_id
+                )
+                others = min(b.reserved - own, b.remaining)
+                if others <= TOL:
+                    continue
+                src = SupplySource(
+                    bid,
+                    "site",
+                    bid,
+                    None,
+                    b.category,
+                    b.inspected_grade,
+                    b.x,
+                    b.y,
+                    others,
+                    b.actual_week,
+                    b.handling_cost,
+                )
+                reasons = assess(src, req, t, self.cfg)[0]
+                self.lockin_records.append(
+                    {
+                        "week": t,
+                        "request_id": req.request_id,
+                        "batch_id": bid,
+                        "binding": not reasons,
+                        "blocked_t": min(need, others),
+                        "reasons": tuple(reasons),
+                    }
                 )
 
     def _route(self, t: int) -> None:

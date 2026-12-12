@@ -31,7 +31,7 @@ def test_shipment_cost_and_vehicle_accounting():
     assert s.transport_cost == pytest.approx(0.2 * 150.0)
     assert s.handling_cost == pytest.approx(4.0 * 30.0)
     met = compute_metrics(m)
-    assert met["illustrative_co2e_kg_tkm_based"] == pytest.approx(150.0 * 0.1)
+    assert met["sys_illustrative_co2e_kg_tkm_based"] == pytest.approx(150.0 * 0.1)
 
 
 def test_transport_time_delays_arrival_and_respects_window():

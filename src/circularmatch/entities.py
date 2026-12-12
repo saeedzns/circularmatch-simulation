@@ -45,6 +45,7 @@ class MaterialBatch:
     inspected_grade: int
     onsite_sojourn: int
     handling_cost: float  # EUR per tonne, paid when material leaves the site
+    project_week: int = 0  # start week of the generating demolition project (random-stream key)
 
     # Mutable simulation state
     remaining: float = field(default=0.0, init=False)  # physical tonnes on site
@@ -108,6 +109,7 @@ class ConstructionRequest:
     quantity: float
     min_grade: int
     max_unit_cost: float  # EUR per tonne delivered (all handling + transport + storage)
+    project_week: int = 0  # start week of the generating construction project (stream key)
 
     # Mutable simulation state
     remaining: float = field(default=0.0, init=False)  # not yet shipped
