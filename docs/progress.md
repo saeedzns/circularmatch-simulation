@@ -182,3 +182,5 @@ Development-stage findings used for planning (not results):
   by-product). They are not results, and no protocol choice was changed because of them.
 
 Open owner decisions are listed as **[OWNER DECISION]** in `experiment_protocol.md`.
+
+CI: GitHub Actions workflow `ci` on commit 641d303 completed with conclusion **success** (run 49004648590).
