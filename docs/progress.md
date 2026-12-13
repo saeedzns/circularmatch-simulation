@@ -285,3 +285,4 @@ evaluation was re-run, and no new scientific experiment was performed.
   with HTTP 403 by the session proxy. The tag remains local only. Owner commands are in
   `docs/release_notes.md`.
 - Release summary and verification report: `docs/release_notes.md`.
+- CI on `main` for release commit `ed839fc`: run 49147368285 **success** (branch `main`, event push; log: ruff clean, 1062 passed, frozen results unchanged).
