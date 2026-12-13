@@ -115,7 +115,7 @@ Not yet done: PC1/PC2 pattern checks (moved to Milestone 3, because they need re
 experiment protocol, results.
 CI: GitHub Actions workflow `ci` on commit abc24a3 completed with conclusion **success** (run 48993753886).
 
-## Milestone 3 — Protocol preparation and development-stage analysis (IN PROGRESS, 2026-12-12)
+## Milestone 3 — Protocol, development analysis and final evaluation (RESULTS AWAITING OWNER REVIEW, 2026-12-13)
 
 Owner review of Milestone 2: approved in principle. The five implementation choices were accepted
 (recorded verbatim in `owner_contributions.md`). Instruction: prepare the protocol, run development
@@ -204,3 +204,22 @@ as AI-assisted recommendations reviewed and approved by the owner). Pre-freeze w
   long-storage scenarios it is 79–86% (documented as an approximation).
 - Coverage simulation at 98.333% (pilot distribution as population): 0.982–0.985 per
   contrast, 0.958 simultaneous.
+- Freeze commit e908ec4: full suite 1021 passed, ruff clean; CI run 49049774788 **success**;
+  remote branch head verified at e908ec4. Local annotated tag `protocol-v1` → e908ec4.
+  **Pushing the tag was refused** (HTTP 403 from the session proxy, also through the GitHub API);
+  the owner needs to create the remote tag on e908ec4.
+
+### Milestone 3: frozen final evaluation (2026-12-13) — RESULTS AWAITING OWNER REVIEW
+- Run `results/final/final-20261213T011338Z-e908ec4`: clean tree at the frozen commit, seeds
+  10001–10200, 39 scenarios × 4 policies, **0 failures, 0 exclusions**, pairing check passed,
+  362 s with 4 workers. Single final run; nothing re-run or tuned.
+- Analysis `…__analysis` (same commit, frozen settings). Report: `docs/results.md`.
+- Confirmatory (reference, 98.333% CIs): reservation −2.74 pp [−3.05, −2.44]; hub +4.86 pp
+  [+4.48, +5.26]; interaction −1.59 pp [−1.88, −1.31]. **H1 and H3 not supported; H2 supported**
+  (at substantially higher system cost).
+- Reservation negative in all 39 scenarios (including zero forecast error); interaction never
+  positive. PC1 not consistent at finite capacity (consistent with unlimited capacity); PC2
+  consistent.
+- Flaws noticed after the run and **not** fixed (to keep the frozen analysis intact): the 1 pp
+  label is applied to EUR and tonne-km rows; y-axis level labels are missing in `sensitivity.png`.
+- Milestones 4–5 not started.

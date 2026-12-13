@@ -22,7 +22,7 @@ The owner's requirement 4 distinguishes three things kept separate here:
 | Mechanisms (sojourn, distance, direct vs hub, quality, ordering) | Literature traceability (`literature_to_design.md`) | Traced to S1 or marked independent | Medium |
 | Assumptions list | Owner review (Milestone 0, Q5) | Approved, with limitations recorded | Low–medium (no domain expert) |
 | Structured walkthrough | Owner reading of `model_design.md` | Pending (Milestone 1 exercise) | — |
-| Pattern-level comparison with S1 (not validation) | Predeclared checks PC1/PC2, development seeds 1–50 (`experiment_protocol.md` §11) | PC2 consistent. PC1 **not consistent** at the default hub capacity (sojourn > 12 weeks slightly lowers fulfilment); consistent with unlimited capacity, so the difference is attributed to capacitated hubs (a declared deviation). Model not tuned. Final re-run on evaluation seeds pending | Low–medium |
+| Pattern-level comparison with S1 (not validation) | Predeclared checks PC1/PC2, development seeds 1–50 (`experiment_protocol.md` §11) | Development (seeds 1–50) and final (seeds 10001–10200) agree: PC2 consistent. PC1 **not consistent** at the default hub capacity (final P2: 12→18 weeks −0.29 pp, 18→24 −0.47 pp); consistent with unlimited capacity. Congestion at capacitated hubs is a plausible, not established, explanation. PC1 rule formulated post hoc. Model not tuned. See `results.md` §6 | Low–medium |
 
 ## 3. Computerized model verification (Milestones 1–2)
 Milestone 1 (2026-12-12): `pytest -q` → 166 passed; five injected bugs each caught.
@@ -79,5 +79,5 @@ experiment seeds) × 4 policies (P0–P3), with EDF in addition for P0 and P3.
 | Item | Status |
 |---|---|
 | Comparison with real system data | **NOT PERFORMED**: no data |
-| Comparison with other models | Pattern-level only (PC1/PC2 vs S1), planned; this does not count as validation |
-| Model behaviour exploration / sensitivity | Protocol drafted (`experiment_protocol.md`); development runs only. Final evaluation not run |
+| Comparison with other models | Pattern-level only (PC1/PC2 vs S1), run on final seeds (`results.md` §6); this does not count as validation |
+| Model behaviour exploration / sensitivity | Frozen final evaluation run (commit e908ec4, 200 seeds, 39 scenarios); results in `results.md`. Behaviour exploration of the model, not validation |
