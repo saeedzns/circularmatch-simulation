@@ -13,12 +13,14 @@ jobs:
       - name: Install pinned dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.lock
+          pip install -r requirements.lock -r requirements-dashboard.lock
           pip install -e . --no-deps
       - name: Lint
         run: ruff check . && ruff format --check .
       - name: Test
         run: pytest -q
+      - name: Frozen results unchanged
+        run: python -m circularmatch.cli verify-frozen
       - name: Toy example
         run: |
           python -m circularmatch.cli toy
