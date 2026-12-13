@@ -1,0 +1,41 @@
+check,policy,metric,comparison,n,mean_diff,ci_lo,ci_hi,share_env_lower,verdict
+PC1,P2,fulfilment_share_qty,hub sojourn 6 -> 12 weeks,50,0.009692923973784538,0.006100668085346009,0.013490398952314228,0.16,higher
+PC1,P2,fulfilment_share_qty,hub sojourn 12 -> 18 weeks,50,-0.005809530154818615,-0.008847183007713528,-0.0030774002769394086,0.54,lower
+PC1,P2,fulfilment_share_qty,hub sojourn 18 -> 24 weeks,50,-0.005587494307783649,-0.007907055968628845,-0.003422644937777194,0.62,lower
+PC1-diagnostic (unlimited capacity),P2,fulfilment_share_qty,hub sojourn 6 -> 12 weeks,50,0.012653444087679377,0.008922814595350792,0.016829099669753652,0.0,higher
+PC1-diagnostic (unlimited capacity),P2,fulfilment_share_qty,hub sojourn 12 -> 18 weeks,50,0.00047723876664696575,4.2100119734763533e-05,0.0010664726526475447,0.0,higher
+PC1-diagnostic (unlimited capacity),P2,fulfilment_share_qty,hub sojourn 18 -> 24 weeks,50,0.0003939122341639134,0.0,0.0011817367024917402,0.0,no clear difference
+PC2,P2,fulfilment_share_qty,"2 hubs x 300 t -> 1 hub x 600 t, centre",50,-0.016561686885659878,-0.021363361653052044,-0.01210382360079089,0.9,lower
+PC2,P2,fulfilment_share_qty,2 hubs x 300 t -> 4 hubs x 150 t,50,-0.005389075268058866,-0.013271115055196799,0.0023835535726103186,0.6,no clear difference
+PC2,P2,fulfilment_share_qty,"2 hubs x 300 t -> 2 hubs x 300 t, outer",50,-0.012795967024849017,-0.018396200753065608,-0.007495871516431252,0.78,lower
+PC2,P2,fulfilment_share_qty,1 hub x 600 t -> 4 hubs x 150 t,50,0.011172611617601007,0.002711001157519426,0.019779128463798822,0.36,higher
+PC1,P2,full_fill_share,hub sojourn 6 -> 12 weeks,50,0.009460299964618474,0.004436437212226535,0.014855809778953757,0.14,higher
+PC1,P2,full_fill_share,hub sojourn 12 -> 18 weeks,50,-0.0037534705468693463,-0.006302729252972763,-0.0012151245214992604,0.32,lower
+PC1,P2,full_fill_share,hub sojourn 18 -> 24 weeks,50,-0.006243004884187153,-0.00921371609571851,-0.0034735241774249085,0.36,lower
+PC1-diagnostic (unlimited capacity),P2,full_fill_share,hub sojourn 6 -> 12 weeks,50,0.013490613079914312,0.009208300329556808,0.01827159275691671,0.0,higher
+PC1-diagnostic (unlimited capacity),P2,full_fill_share,hub sojourn 12 -> 18 weeks,50,0.0007361201992355259,0.0,0.00167026020045125,0.0,no clear difference
+PC1-diagnostic (unlimited capacity),P2,full_fill_share,hub sojourn 18 -> 24 weeks,50,0.0,0.0,0.0,0.0,no clear difference
+PC2,P2,full_fill_share,"2 hubs x 300 t -> 1 hub x 600 t, centre",50,-0.013830761092722917,-0.01932537999805812,-0.008605751156748918,0.64,lower
+PC2,P2,full_fill_share,2 hubs x 300 t -> 4 hubs x 150 t,50,-0.0020012363750937477,-0.010439330705396637,0.006534551767202956,0.44,no clear difference
+PC2,P2,full_fill_share,"2 hubs x 300 t -> 2 hubs x 300 t, outer",50,-0.013413650720612442,-0.01986529827930591,-0.006715116004842535,0.62,lower
+PC2,P2,full_fill_share,1 hub x 600 t -> 4 hubs x 150 t,50,0.011829524717629169,0.0022188471143931923,0.02151637159025108,0.28,higher
+PC1,P3,fulfilment_share_qty,hub sojourn 6 -> 12 weeks,50,0.00558454693410051,0.002785299693140443,0.008598910552945037,0.18,higher
+PC1,P3,fulfilment_share_qty,hub sojourn 12 -> 18 weeks,50,-0.0038431954963027448,-0.006128971124836025,-0.001837706707918122,0.56,lower
+PC1,P3,fulfilment_share_qty,hub sojourn 18 -> 24 weeks,50,-0.004490119160511257,-0.00672127704232004,-0.002403743214575831,0.58,lower
+PC1-diagnostic (unlimited capacity),P3,fulfilment_share_qty,hub sojourn 6 -> 12 weeks,50,0.008631341793732478,0.006035171379953851,0.011625765514672577,0.0,higher
+PC1-diagnostic (unlimited capacity),P3,fulfilment_share_qty,hub sojourn 12 -> 18 weeks,50,0.0004893088048620708,5.334533067677727e-05,0.0010813558542193547,0.0,higher
+PC1-diagnostic (unlimited capacity),P3,fulfilment_share_qty,hub sojourn 18 -> 24 weeks,50,0.00012688441814459828,0.0,0.00038065325443379484,0.0,no clear difference
+PC2,P3,fulfilment_share_qty,"2 hubs x 300 t -> 1 hub x 600 t, centre",50,-0.011249018691242719,-0.015062174831019778,-0.007796405947582735,0.82,lower
+PC2,P3,fulfilment_share_qty,2 hubs x 300 t -> 4 hubs x 150 t,50,-0.0013195253719733879,-0.007816080514823793,0.004963130434976452,0.54,no clear difference
+PC2,P3,fulfilment_share_qty,"2 hubs x 300 t -> 2 hubs x 300 t, outer",50,-0.004209207862451138,-0.00855259782489493,8.20646975793546e-05,0.58,no clear difference
+PC2,P3,fulfilment_share_qty,1 hub x 600 t -> 4 hubs x 150 t,50,0.00992949331926933,0.0029111191444070325,0.016786143243909632,0.4,higher
+PC1,P3,full_fill_share,hub sojourn 6 -> 12 weeks,50,0.009806744504005753,0.006096203241262112,0.01368731253859575,0.04,higher
+PC1,P3,full_fill_share,hub sojourn 12 -> 18 weeks,50,-0.0030021316076637673,-0.005685356633170753,-0.0005347809641590043,0.22,lower
+PC1,P3,full_fill_share,hub sojourn 18 -> 24 weeks,50,-0.0036439631965097296,-0.006646282180844951,-0.0006193068331577631,0.32,lower
+PC1-diagnostic (unlimited capacity),P3,full_fill_share,hub sojourn 6 -> 12 weeks,50,0.012082684375821743,0.008600543681626906,0.016014713146551472,0.0,higher
+PC1-diagnostic (unlimited capacity),P3,full_fill_share,hub sojourn 12 -> 18 weeks,50,0.0005847204438753739,0.0,0.0014724711907810517,0.0,no clear difference
+PC1-diagnostic (unlimited capacity),P3,full_fill_share,hub sojourn 18 -> 24 weeks,50,0.0,0.0,0.0,0.0,no clear difference
+PC2,P3,full_fill_share,"2 hubs x 300 t -> 1 hub x 600 t, centre",50,-0.010408681381942087,-0.014820570654306371,-0.006179362666170741,0.52,lower
+PC2,P3,full_fill_share,2 hubs x 300 t -> 4 hubs x 150 t,50,-0.00039783889301738597,-0.007779011548294677,0.007210114029436242,0.36,no clear difference
+PC2,P3,full_fill_share,"2 hubs x 300 t -> 2 hubs x 300 t, outer",50,-0.007445848923754293,-0.012934034262222373,-0.0019873556896174743,0.52,lower
+PC2,P3,full_fill_share,1 hub x 600 t -> 4 hubs x 150 t,50,0.010010842488924698,0.002370279147293484,0.017841162489577924,0.22,higher

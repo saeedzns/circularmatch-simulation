@@ -56,7 +56,7 @@ in week t. Because expire (4) precedes match (6), material is never matched in i
 | Storage cost | Charged at step 9 of every week on hub inventory (including the arrival week) |
 
 ## 4. Horizon, cohort and drain (D1)
-- `total_weeks = warmup (12) + evaluation (52) + drain`, with
+- `total_weeks = warmup (24; was 12 until the M3 owner decision) + evaluation (52) + drain`, with
   `drain = max(max_post_lead + max_window + 1, onsite_sojourn + hub_sojourn) + 1` (17 weeks by
   default, so `total_weeks = 81`). The supply term covers material that sits on site and then at
   a hub. The horizon is the same for every policy, so P0–P3 always share one scenario.
@@ -108,7 +108,7 @@ All values are SYNTHETIC design choices. The `[#n]` column refers to `literature
 | Element | Default | Basis |
 |---|---|---|
 | Demolition projects | Poisson, 0.6 / week; each yields one batch per category | Synthetic; scale chosen for fast runs (expected 0.6 × 80 weeks × 3 ≈ 144 batches per run) |
-| Construction projects | Poisson, rate = 0.6 / `supply_demand_ratio` (1.0); one request per category | Synthetic; the ratio is a sensitivity parameter |
+| Construction projects | Poisson, rate = 0.6 × (expected supply t per project ÷ expected demand t per project) ÷ `supply_demand_ratio` (1.0), so the ratio is in expected **tonnes** (fixed in M3; previously a ratio of project rates); one request per category | Synthetic; the ratio is a sensitivity parameter |
 | Temporal ordering | Demolition releases interior → envelope → structural, 4 weeks apart; construction needs the reverse | Adapted from S1 [#7]; `temporal_ordering=false` gives independent offsets (less structured comparison, D12) |
 | Spatial structure | Demolition uniform; construction around 3 cluster centres (sd 8 km) | Adapted from S1 [#8]; `demand_clustering=false` gives uniform locations (D12) |
 | Quantities | Lognormal, means 60/25/15 t (structural/envelope/interior), shape 0.5; request means × 0.6 (small) or × 1.4 (large) | Synthetic; size multipliers create the heterogeneity in Q4 |

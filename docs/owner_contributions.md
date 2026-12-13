@@ -157,10 +157,44 @@ lock-in analysis; PC1/PC2; outputs and acceptance criteria. These are the owner'
 requirements; the full text is in the conversation record of 2026-12-12.
 
 ### Status of the protocol proposals
-The concrete values and procedures in `experiment_protocol.md` (warm-up proposal, SD
-inflation, bootstrap seed, horizon definition, absolute sensitivity values, stress parameters,
-PC rules, cost-allocation treatment) are **AI-assisted proposals pending the owner's review**.
-They will be recorded here as owner-approved only after that review.
+Reviewed and decided by the owner on 2026-12-13 (see the next section).
+
+## Milestone 3 protocol decisions (owner, 2026-12-13)
+**These are AI-assisted recommendations reviewed and approved by the owner.** The AI proposed
+them in the draft protocol of 2026-12-12; the owner decided as follows (summary of the owner's
+message; the frozen wording is in `experiment_protocol.md`):
+
+1. **Warm-up:** 12 → 24 weeks approved. Check P2 and P3 trajectories; document 24 weeks as a
+   practical approximation, not proof of steady state in every scenario. Keep the 52-week
+   evaluation and the required drain; re-estimate development SDs.
+2. **Replication count:** keep the rule (at least 200, at most 1000, ±1 pp adjusted half-width,
+   largest requirement across the three contrasts). If 200 suffices, freeze n = 200 and seeds
+   10001–10200. Never change n after seeing final outcomes; document it if the budget prevents
+   reaching the target.
+3. **Upper-bound inflation:** one-sided 90% chi-square upper bound approved, documented as a
+   planning approximation that assumes roughly normal contrasts.
+4. **Reservation horizons:** 2, 4, 6 weeks and unrestricted (8 replaced by 6). Report honestly if
+   6 is non-binding; add no levels after the final results.
+5. **Storage duration:** on-site 2 / 4 / 8 weeks with hub 12 fixed; the PC1 hub-sojourn
+   experiment is kept separately.
+6. **Stress scenarios:** all three approved. State that the forecast sweep is bundled; define
+   the shock relative to the evaluation window; verify that the supply/demand ratio refers to
+   expected quantities.
+7. **PC1/PC2:** exploratory pattern-level diagnostics only. Record that the PC1 rule was
+   formulated after the development checks. Describe the congestion explanation as plausible,
+   not established. Report all outcomes; do not modify the model to reproduce published
+   findings.
+8. **Hub costs:** no arbitrary allocation. Keep the three perspectives; distinguish discarded
+   from end-of-run inventory; do not imply cohort costs are the full system cost; report system
+   cost alongside cohort efficiency.
+9. **Smallest effect of practical interest:** 1 percentage point, a synthetic interpretation
+   threshold. Interpret CIs relative to 0 and ±1 pp; no equivalence claims without a predefined
+   equivalence test.
+10. **Statistics:** retain paired contrasts, 20,000 resamples, seed 5000001, individual 98.333%
+    CIs (Bonferroni), and exploratory status for everything else. Clarify the coverage-test level.
+11. **Integrity:** the conditions listed in protocol §14.
+12. **Approval:** freeze, tag `protocol-v1` and run the final evaluation once the conditions are
+    met. Do not start Milestones 4–5 before the Milestone 3 results are reviewed.
 
 ## Independent exercises
 | Milestone | Exercise | Owner's attempt | Date |

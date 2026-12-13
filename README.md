@@ -1,7 +1,7 @@
 # CircularMatch: Hybrid Agent-Based Simulation and Trustworthy Decision Support for Circular Construction Logistics
 
-**Status: Milestone 2 complete; Milestone 3 protocol drafted and awaiting owner approval
-(development runs only, seeds 1–50). No final evaluation results exist yet.**
+**Status: Milestone 3 protocol frozen (tag protocol-v1, owner-approved); final evaluation
+in progress. No Milestone 4–5 work yet.**
 
 An independent portfolio research prototype studying how coordination policies (early reservation,
 regional storage hubs) affect construction-material reuse under uncertainty, using **synthetic data

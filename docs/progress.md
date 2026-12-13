@@ -184,3 +184,23 @@ Development-stage findings used for planning (not results):
 Open owner decisions are listed as **[OWNER DECISION]** in `experiment_protocol.md`.
 
 CI: GitHub Actions workflow `ci` on commit 641d303 completed with conclusion **success** (run 49004648590).
+
+### Milestone 3: owner decisions and freezing (2026-12-13)
+The owner approved the protocol conditionally (decisions recorded in `owner_contributions.md`
+as AI-assisted recommendations reviewed and approved by the owner). Pre-freeze work:
+- Warm-up 24; reservation horizons 2/4/6; unattributed hub costs split into discarded and
+  end-of-run; 1 pp interpretation categories; cost–reuse figure with system cost.
+- Final runner and analysis require the exact frozen commit and a frozen spec
+  (`configs/final_protocol.json`). A second final run of the same commit is refused.
+- **Defect found and fixed:** `supply_demand_ratio` was a ratio of project arrival rates, not
+  of expected tonnes (setting 1.0 meant 0.88). It is now scaled by expected tonnes per project
+  and tested.
+- Code commit 7d38bdb: CI run 49049260947 **success**.
+- Revised pilot `dev-pilot-w24-20261213T010610Z-7d38bdb` (seeds 1–50, 39 scenarios, 0
+  failures, 88 s with 4 workers). Contrast SDs 0.0165 / 0.0294 / 0.0182; upper-bound n
+  21 / 66 / 26, so **n = 200**, seeds 10001–10200.
+- H = 6 binding in 21/50 (P1) and 19/50 (P3) development environments.
+- Warm-up: the reference hub inventory at week 24 is 92–93% of its evaluation mean. In the
+  long-storage scenarios it is 79–86% (documented as an approximation).
+- Coverage simulation at 98.333% (pilot distribution as population): 0.982–0.985 per
+  contrast, 0.958 simultaneous.

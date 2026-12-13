@@ -68,6 +68,7 @@ eight were caught. The code was restored and re-tested after each mutation.
 | Cost attribution identity (cohort + other requests + unattributed hub = whole run); drain deliveries counted | `tests/test_costs_fairness.py` | ✓ |
 | Reservation horizon; lock-in diagnostic (binding vs independently infeasible; no effect on decisions) | `tests/test_costs_fairness.py` | ✓ |
 | Experimental analysis: hand-calculated contrasts, pairing, exclusions, paired bootstrap, confidence levels, replication formula, runner immutability, final-seed guard, reproducibility | `tests/test_analysis_experiments.py` | ✓ |
+| Pre-freeze (M3): warm-up 24, horizon levels, shock window, supply/demand ratio in expected tonnes, discarded vs end-of-run hub costs, 1 pp interpretation, coverage at 98.333%, final guards (exact frozen commit, spec correspondence, no re-run) | `tests/test_protocol_freeze.py` | ✓ |
 | Extreme: unlimited / zero hub capacity | `test_unlimited_hub_capacity_routes_everything_reachable`; zero-capacity equivalence tests | ✓ |
 
 The invariant tests run on a grid of 5 configurations (default, less-structured, slow transport,

@@ -223,3 +223,12 @@ def test_final_guard_refuses_unfrozen_spec(frozen_repo):
     _git(repo, "tag", "-f", E.FROZEN_TAG)
     with pytest.raises(PermissionError, match="spec is not frozen"):
         _check(repo, spec)
+
+
+def test_committed_final_spec_matches_registry_and_analysis_settings():
+    """The frozen spec, the scenario registry and the analysis constants correspond."""
+    with open(E.FINAL_SPEC_PATH) as fh:
+        committed = json.load(fh)
+    assert committed == json.loads(json.dumps(E.build_final_spec(committed["n_replications"])))
+    assert committed["n_replications"] == 200
+    assert committed["seeds"] == list(range(10001, 10201))
