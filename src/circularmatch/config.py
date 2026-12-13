@@ -17,7 +17,7 @@ def _tuples(value):
 @dataclass(frozen=True)
 class ModelConfig:
     # --- Horizon (weeks); see docs/model_design.md, decision D1 -----------------
-    warmup_weeks: int = 12
+    warmup_weeks: int = 24  # owner decision (M3): 12 -> 24, hubs fill slowly
     eval_weeks: int = 52
 
     # --- Synthetic region and population ---------------------------------------
@@ -115,6 +115,22 @@ class ModelConfig:
         if self.hub_sojourn_weeks <= self.onsite_sojourn_weeks:
             # literature_to_design.md row 2: hubs exist to extend availability (S1, p6)
             raise ValueError("hub_sojourn_weeks must exceed onsite_sojourn_weeks")
+
+    @property
+    def expected_supply_t_per_project(self) -> float:
+        """Expected actual tonnes per demolition project (one batch per category)."""
+        return float(sum(self.mean_batch_tonnes.values()))
+
+    @property
+    def expected_demand_t_per_project(self) -> float:
+        """Expected requested tonnes per construction project: the size multiplier is averaged
+        over the probability that a project goes to a small or a large contractor."""
+        n_small = int(round(self.share_small_contractors * self.n_contractors))
+        w_small = n_small * 1.0
+        w_large = (self.n_contractors - n_small) * self.large_contractor_project_weight
+        m = self.size_quantity_multiplier
+        mult = (w_small * m["small"] + w_large * m["large"]) / (w_small + w_large)
+        return float(sum(self.mean_batch_tonnes.values()) * mult)
 
     @property
     def hub_ids(self) -> tuple[str, ...]:

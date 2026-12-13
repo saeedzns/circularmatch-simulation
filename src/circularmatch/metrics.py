@@ -124,6 +124,43 @@ def attribute_costs(model: CircularMatchModel):
     return attributed, total
 
 
+def unattributed_hub_breakdown(model: CircularMatchModel) -> dict[str, dict]:
+    """Split unattributed hub costs into tonnes later DISCARDED at a hub and tonnes still at a
+    hub (or inbound) at the END of the run. Per inbound shipment of Q tonnes, d discarded and r
+    remaining: shares d/Q and r/Q of the inbound leg, plus storage rate x d x hub sojourn
+    (charged every week from arrival to discard) and rate x r x (weeks run - arrival week)."""
+    cfg = model.cfg
+    delivered: dict[int, float] = defaultdict(float)
+    discarded: dict[int, float] = defaultdict(float)
+    for s in model.shipments:
+        if s.leg == "from_hub":
+            delivered[int(s.explanation["source_id"].split(":")[2])] += s.tonnes
+    for e in model.events:
+        if e["event"] == "discard" and e.get("lot_id"):
+            discarded[int(e["lot_id"].split(":")[2])] += e["tonnes"]
+    out = {k: dict.fromkeys(COST_KEYS, 0.0) for k in ("discarded", "end_of_run")}
+    for i, s in enumerate(model.shipments):
+        if s.leg != "to_hub":
+            continue
+        d = discarded[i]
+        r = max(0.0, s.tonnes - delivered[i] - d)
+        own = {
+            "transport_cost": s.transport_cost,
+            "handling_cost": s.handling_cost,
+            "storage_cost": 0.0,
+            "tonne_km": s.tonne_km,
+            "vehicle_km": s.vehicle_km,
+            "loaded_km": s.vehicle_trips * s.distance_km,
+        }
+        for key, q in (("discarded", d), ("end_of_run", r)):
+            for k, v in own.items():
+                out[key][k] += q / s.tonnes * v
+        rate = cfg.hub_storage_cost_per_t_week
+        out["discarded"]["storage_cost"] += rate * d * cfg.hub_sojourn_weeks
+        out["end_of_run"]["storage_cost"] += rate * r * max(0, model.week - s.arrival_week)
+    return out
+
+
 def compute_metrics(model: CircularMatchModel) -> dict:
     cfg = model.cfg
     reqs = cohort_requests(model)
@@ -174,6 +211,13 @@ def compute_metrics(model: CircularMatchModel) -> dict:
         out[f"cohort_{k}"] = cohort[k]
         out[f"horizon_{k}"] = horizon_tot[k]
         out[f"unattributed_hub_{k}"] = horizon_tot[k] - sum(v[k] for v in attributed.values())
+    split = unattributed_hub_breakdown(model)
+    for part in ("discarded", "end_of_run"):
+        for k in COST_KEYS:
+            out[f"unattributed_hub_{part}_{k}"] = split[part][k]
+        out[f"unattributed_hub_{part}_logistics_cost"] = sum(
+            split[part][k] for k in ("transport_cost", "handling_cost", "storage_cost")
+        )
     for prefix in ("sys", "cohort", "horizon", "unattributed_hub"):
         tkm = out[f"{prefix}_tonne_km"]
         vkm = out[f"{prefix}_vehicle_km"]

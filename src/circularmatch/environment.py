@@ -153,7 +153,13 @@ def _offsets(cfg: ModelConfig, phases: dict, u: np.ndarray) -> dict:
 
 
 def _construction_rate(cfg: ModelConfig, week: int) -> float:
-    rate = cfg.demolition_projects_per_week / cfg.supply_demand_ratio
+    # supply_demand_ratio is defined on expected TONNES (not project counts): expected supply
+    # tonnes per week / expected demand tonnes per week = supply_demand_ratio.
+    rate = (
+        cfg.demolition_projects_per_week
+        * cfg.expected_supply_t_per_project
+        / (cfg.expected_demand_t_per_project * cfg.supply_demand_ratio)
+    )
     if cfg.demand_shock_weeks:
         a, b = cfg.demand_shock_weeks
         if a <= week < b:

@@ -32,6 +32,32 @@ CONFIRMATORY_CONF = 1 - FAMILY_ALPHA / len(CONTRASTS)  # Bonferroni: 0.98333...
 EXPLORATORY_CONF = 0.95
 HALF_WIDTH_TARGET = 0.01
 N_MIN, N_MAX = 200, 1000
+SESOI = 0.01  # owner decision: provisional smallest effect of practical interest (1 pp, synthetic)
+
+
+def interpret_ci(lo: float, hi: float, sesoi: float = SESOI) -> str:
+    """Classify an adjusted CI relative to 0 and +/- SESOI (owner decision, M3).
+
+    No formal equivalence test is performed; "small" only means the CI lies within
+    (-SESOI, +SESOI).
+    """
+    if math.isnan(lo) or math.isnan(hi):
+        return "undefined"
+    if lo > 0:
+        if lo >= sesoi:
+            return "positive, exceeds practical threshold"
+        if hi < sesoi:
+            return "positive, smaller than practical threshold"
+        return "positive, size relative to threshold unclear"
+    if hi < 0:
+        if hi <= -sesoi:
+            return "negative, exceeds practical threshold"
+        if lo > -sesoi:
+            return "negative, smaller than practical threshold"
+        return "negative, size relative to threshold unclear"
+    if lo > -sesoi and hi < sesoi:
+        return "no clear direction; small (CI within +/- threshold; not formal equivalence)"
+    return "inconclusive"
 
 
 # ---------------------------------------------------------------- pairing
@@ -133,6 +159,7 @@ def effect_table(
                 "ci_lo": float(b["lo"][j]),
                 "ci_hi": float(b["hi"][j]),
                 "ci_half_width": float(b["hi"][j] - b["lo"][j]) / 2,
+                "interpretation": interpret_ci(float(b["lo"][j]), float(b["hi"][j])),
                 "share_env_positive": float((c[name] > 1e-12).mean()) if len(c) else math.nan,
                 "share_env_negative": float((c[name] < -1e-12).mean()) if len(c) else math.nan,
             }
@@ -372,24 +399,41 @@ def plot_sensitivity(effects: pd.DataFrame, scenarios: dict, path: Path, title: 
 
 
 def plot_tradeoff(ptab: pd.DataFrame, path: Path, title: str, scenario="reference") -> None:
+    """Reuse vs cost. Left: cohort-attributable cost per delivered tonne (efficiency for the
+    cohort). Right: full system cost in the evaluation window and whole-run unattributed hub
+    cost. Cohort-attributable cost is NOT the full cost of operating the hub system."""
     plt = _plt()
     d = ptab[ptab["scenario"] == scenario]
-    fig, ax = plt.subplots(figsize=(5, 3.6))
-    for _, r in d.iterrows():
-        ax.scatter(
-            100 * r[f"{PRIMARY}_mean"], r["cohort_logistics_cost_per_delivered_t_mean"], s=30
-        )
-        ax.annotate(
-            r["policy"],
-            (100 * r[f"{PRIMARY}_mean"], r["cohort_logistics_cost_per_delivered_t_mean"]),
-            xytext=(4, 4),
-            textcoords="offset points",
-            fontsize=8,
-        )
-    ax.set_xlabel("cohort fulfilment (%)")
-    ax.set_ylabel("cohort-attributable cost per delivered t (EUR, synthetic)")
-    ax.set_title(title, fontsize=9)
-    fig.tight_layout()
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+    x = 100 * d[f"{PRIMARY}_mean"]
+    panels = (
+        (
+            axes[0],
+            d["cohort_logistics_cost_per_delivered_t_mean"],
+            "cohort-attributable cost per delivered t",
+        ),
+        (axes[1], d["sys_logistics_cost_mean"] / 1000, "system cost, evaluation window (kEUR)"),
+    )
+    for ax, y, lab in panels:
+        ax.scatter(x, y, s=30, color="#4C78A8")
+        for xi, yi, p in zip(x, y, d["policy"], strict=True):
+            ax.annotate(p, (xi, yi), xytext=(4, 4), textcoords="offset points", fontsize=8)
+        ax.set_xlabel("cohort fulfilment (%)")
+        ax.set_ylabel(lab + " (synthetic)", fontsize=8)
+    ax = axes[1]
+    ax.scatter(
+        x,
+        d["unattributed_hub_logistics_cost_mean"] / 1000,
+        s=30,
+        marker="x",
+        color="#E45756",
+        label="unattributed hub cost, whole run (kEUR)",
+    )
+    ax.legend(frameon=False, fontsize=7)
+    fig.suptitle(
+        title + "\ncohort-attributable cost is not the full cost of operating hubs", fontsize=9
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
@@ -540,6 +584,25 @@ SECONDARY = (
 )
 
 
+def check_final_analysis(manifest: dict) -> None:
+    """Final results are analysed only with the frozen code and frozen statistical settings."""
+    from .experiments import provenance
+
+    spec = manifest["final_spec"]
+    now = provenance()
+    if now["git_commit"] != manifest["provenance"]["git_commit"] or now["git_dirty"]:
+        raise PermissionError("final analysis must run on the exact, clean frozen commit")
+    b = spec["bootstrap"]
+    if (b["n_boot"], b["seed"], b["confirmatory_conf"], b["exploratory_conf"], spec["sesoi"]) != (
+        N_BOOT,
+        BOOTSTRAP_SEED,
+        CONFIRMATORY_CONF,
+        EXPLORATORY_CONF,
+        SESOI,
+    ):
+        raise ValueError("analysis settings differ from the frozen protocol")
+
+
 def analyse_run(
     run_dir: str | Path, out_dir: str | Path | None = None, confirmatory_scenario: str = "reference"
 ) -> Path:
@@ -553,6 +616,8 @@ def analyse_run(
     out.mkdir(parents=True)
     manifest = json.loads((run_dir / "manifest.json").read_text())
     stage = manifest["stage"]
+    if stage == "final":
+        check_final_analysis(manifest)
     banner = (
         "DEVELOPMENT RUN (seeds < 10001): for planning and verification only, NOT results"
         if stage == "dev"

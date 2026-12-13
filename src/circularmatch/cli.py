@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> None:
     exp.add_argument("--stage", choices=["dev", "final"], required=True)
     exp.add_argument("--label", required=True)
     exp.add_argument("--scenarios", default="all", help="comma-separated names or 'all'")
-    exp.add_argument("--seeds", required=True, help="e.g. 1-50 or 1,2,3")
+    exp.add_argument("--seeds", default=None, help="e.g. 1-50 or 1,2,3 (final: from spec)")
     exp.add_argument("--workers", type=int, default=1)
     exp.add_argument("--confirm-final", action="store_true")
     ana = sub.add_parser("analyse", help="tables, plots and summary for a result directory")
@@ -40,7 +40,13 @@ def main(argv: list[str] | None = None) -> None:
         from .experiments import SCENARIOS, run_experiment
 
         names = list(SCENARIOS) if args.scenarios == "all" else args.scenarios.split(",")
-        if "-" in args.seeds:
+        if args.seeds is None:
+            if args.stage != "final":
+                parser.error("--seeds is required for development runs")
+            from .experiments import load_final_spec
+
+            seeds = load_final_spec()["seeds"]
+        elif "-" in args.seeds:
             lo, hi = map(int, args.seeds.split("-"))
             seeds = range(lo, hi + 1)
         else:

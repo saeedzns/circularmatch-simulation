@@ -87,8 +87,9 @@ def test_bootstrap_matches_normal_theory_for_large_n():
 
 
 def test_bootstrap_coverage_on_known_distribution():
-    """90% percentile intervals for the mean of skewed data (exponential, n = 60) cover the true
-    mean in roughly 90% of 400 synthetic datasets."""
+    """Nominal **90%** (not 98.333%) percentile intervals for the mean of skewed data
+    (exponential, n = 60) cover the true mean in roughly 90% of 400 synthetic datasets.
+    The confirmatory level is checked in test_protocol_freeze.py."""
     rng = np.random.default_rng(4)
     hits = 0
     for i in range(400):

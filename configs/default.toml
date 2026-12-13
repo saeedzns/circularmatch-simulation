@@ -1,6 +1,6 @@
 # SYNTHETIC default configuration. Values are modelling choices, not industry data.
 # Omitted keys use the defaults in src/circularmatch/config.py.
-warmup_weeks = 12
+warmup_weeks = 24
 eval_weeks = 52
 d_max_km = 50.0
 onsite_sojourn_weeks = 4

@@ -92,7 +92,7 @@ SCENARIOS: dict[str, tuple[str, str, dict, str]] = {
     # reservation horizon (exploratory)
     "reshorizon_2": ("reservation_horizon", "2", {"reservation_horizon_weeks": 2}, "fifo"),
     "reshorizon_4": ("reservation_horizon", "4", {"reservation_horizon_weeks": 4}, "fifo"),
-    "reshorizon_8": ("reservation_horizon", "8", {"reservation_horizon_weeks": 8}, "fifo"),
+    "reshorizon_6": ("reservation_horizon", "6", {"reservation_horizon_weeks": 6}, "fifo"),
     # predeclared combined stress scenarios (exploratory)
     "stress_forecast_capacity": (
         "stress",
@@ -273,24 +273,86 @@ def provenance() -> dict:
     }
 
 
-def check_final_allowed(seeds, confirm: bool) -> None:
-    """Final evaluation only with a frozen protocol, a clean tagged tree and explicit consent."""
+FINAL_SPEC_PATH = "configs/final_protocol.json"
+REQUEST_LEVEL_SCENARIOS = ("reference",)
+
+
+def build_final_spec(n: int) -> dict:
+    """Machine-readable frozen protocol: what the final runner and analysis must match."""
+    from . import analysis as A
+
+    return {
+        "protocol_tag": FROZEN_TAG,
+        "status": "FROZEN",
+        "n_replications": n,
+        "seeds": list(range(FINAL_SEED_START, FINAL_SEED_START + n)),
+        "policies": list(POLICIES),
+        "scenarios": {name: scenario_config(name)[0].config_hash() for name in SCENARIOS},
+        "request_level_scenarios": list(REQUEST_LEVEL_SCENARIOS),
+        "confirmatory_scenario": "reference",
+        "primary_metric": A.PRIMARY,
+        "bootstrap": {
+            "n_boot": A.N_BOOT,
+            "seed": A.BOOTSTRAP_SEED,
+            "confirmatory_conf": A.CONFIRMATORY_CONF,
+            "exploratory_conf": A.EXPLORATORY_CONF,
+        },
+        "sesoi": A.SESOI,
+    }
+
+
+def load_final_spec(repo: Path = REPO) -> dict:
+    path = Path(repo) / FINAL_SPEC_PATH
+    if not path.exists():
+        raise PermissionError(f"{FINAL_SPEC_PATH} does not exist")
+    return json.loads(path.read_text())
+
+
+def _git_in(repo: Path, *args: str) -> tuple[int, str]:
+    r = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True)
+    return r.returncode, r.stdout.strip()
+
+
+def check_final_allowed(
+    seeds, scenarios, confirm: bool, repo: Path = REPO, out_root: Path | None = None
+) -> dict:
+    """Final evaluation only if ALL hold, else PermissionError/ValueError:
+
+    explicit consent; protocol document and spec both frozen; tag exists and HEAD is
+    **exactly** the tagged commit (a descendant is refused); clean tracked tree; requested
+    seeds, scenarios and scenario configs equal the frozen spec; and no final run of this
+    commit exists yet (no silent re-runs under the same frozen identity).
+    """
+    repo = Path(repo)
     if not confirm:
         raise PermissionError("final stage requires --confirm-final")
-    if min(seeds) < FINAL_SEED_START:
-        raise ValueError(f"final seeds must be >= {FINAL_SEED_START}")
-    text = (REPO / PROTOCOL_PATH).read_text() if (REPO / PROTOCOL_PATH).exists() else ""
+    text = (repo / PROTOCOL_PATH).read_text() if (repo / PROTOCOL_PATH).exists() else ""
     if "Status: FROZEN" not in text:
         raise PermissionError("protocol is not frozen (no 'Status: FROZEN' line)")
-    if not _git("rev-parse", "-q", "--verify", f"refs/tags/{FROZEN_TAG}"):
+    spec = load_final_spec(repo)
+    if spec.get("status") != "FROZEN":
+        raise PermissionError("final spec is not frozen")
+    rc, tag_commit = _git_in(repo, "rev-parse", "-q", "--verify", f"{FROZEN_TAG}^{{commit}}")
+    if rc != 0 or not tag_commit:
         raise PermissionError(f"git tag {FROZEN_TAG} does not exist")
-    ancestor = subprocess.run(
-        ["git", "merge-base", "--is-ancestor", FROZEN_TAG, "HEAD"], cwd=REPO, capture_output=True
-    )
-    if ancestor.returncode != 0:
-        raise PermissionError(f"HEAD does not contain {FROZEN_TAG}")
-    if _git("status", "--porcelain", "--untracked-files=no"):
+    _, head = _git_in(repo, "rev-parse", "HEAD")
+    if head != tag_commit:
+        raise PermissionError(f"HEAD {head[:7]} is not the frozen commit {tag_commit[:7]}")
+    _, dirty = _git_in(repo, "status", "--porcelain", "--untracked-files=no")
+    if dirty:
         raise PermissionError("working tree has uncommitted changes")
+    if sorted(seeds) != spec["seeds"]:
+        raise ValueError("seeds differ from the frozen seed list")
+    if sorted(scenarios) != sorted(spec["scenarios"]):
+        raise ValueError("scenarios differ from the frozen scenario list")
+    current = {name: scenario_config(name)[0].config_hash() for name in scenarios}
+    if current != spec["scenarios"]:
+        raise ValueError("scenario configurations differ from the frozen config hashes")
+    root = Path(out_root) if out_root else repo / "results"
+    for m in (root / "final").glob("*/manifest.json"):
+        if json.loads(m.read_text())["provenance"]["git_commit"] == tag_commit:
+            raise PermissionError(f"a final run of the frozen commit already exists: {m.parent}")
+    return spec
 
 
 def check_dev_seeds(seeds) -> None:
@@ -311,7 +373,7 @@ def run_experiment(
     seeds,
     out_root: str | Path = REPO / "results",
     workers: int = 1,
-    request_level_scenarios=("reference",),
+    request_level_scenarios=REQUEST_LEVEL_SCENARIOS,
     confirm_final: bool = False,
     run_id: str | None = None,
 ) -> Path:
@@ -321,8 +383,10 @@ def run_experiment(
     unknown = [s for s in scenarios if s not in SCENARIOS]
     if unknown:
         raise KeyError(f"unknown scenarios: {unknown}")
+    spec = None
     if stage == "final":
-        check_final_allowed(seeds, confirm_final)
+        spec = check_final_allowed(seeds, scenarios, confirm_final, out_root=out_root)
+        request_level_scenarios = tuple(spec["request_level_scenarios"])
     elif stage == "dev":
         check_dev_seeds(seeds)
     else:
@@ -368,6 +432,7 @@ def run_experiment(
         "seeds": seeds,
         "policies": list(POLICIES),
         "n_failures": len(failures),
+        "final_spec": spec,
         "wall_clock_s": wall,
         "workers": workers,
         "provenance": prov,
