@@ -222,4 +222,6 @@ as AI-assisted recommendations reviewed and approved by the owner). Pre-freeze w
   consistent.
 - Flaws noticed after the run and **not** fixed (to keep the frozen analysis intact): the 1 pp
   label is applied to EUR and tonne-km rows; y-axis level labels are missing in `sensitivity.png`.
+- Results commit 990cf67: tests 1021 passed, ruff clean; CI run 49051020999 **success**; remote
+  hash verified.
 - Milestones 4–5 not started.
