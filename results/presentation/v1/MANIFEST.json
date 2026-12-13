@@ -1,0 +1,34 @@
+{
+  "presentation_version": "v1",
+  "data_label": "SYNTHETIC",
+  "source_run": "final-20261213T011338Z-e908ec4",
+  "source_commit": "e908ec4aa0f4cd19728c14c923c3cbbf698670df",
+  "source_files_sha256": {
+    "cancellation_reasons.csv": "0c6ce1ff64791693730a5125c99fce86b3f5b0e3bd8cd53f52b04b86f7ca48c2",
+    "contrasts_per_environment.csv": "25e193ef9fc8b2d2d038da9d2e70a796da698354a099bbf699b68148185d2455",
+    "effects.csv": "94fbf0e4bcaa5dc54955ed2a74db15e5c8cf479e731b2be9f02241db0c9af56b",
+    "effects_secondary.csv": "cf7d3b8eac0ce3cb529d0185e6d6b98522ccff21d695d1d4d88ed14367335ac9",
+    "exclusions.csv": "b650d371a482054bfe5629ae22d45450ade9522712dcf5fe612cb1ac97697937",
+    "fairness.csv": "09a5b0f791ac3a8525fa1a9cdf29a56ee1d6d6850039ea451d0d71fd797579b8",
+    "fairness_stratified.csv": "bd5115a6f10a3564ea9b1480ca1d2bf38bffa4e45a624de7cd5d2cd411fbdc48",
+    "pattern_checks.csv": "c47874b5480aa807c38e2202aaf56c2054823ae5dadba720146cec1eae60a323",
+    "policy_table.csv": "dc16ba4017f039ad4d1e4503ff5b70623fb98e385fdc8a280607d2496b6d49b3",
+    "runtime.csv": "814f8d244671dbad9cc32cb6f7fcd51d3f3141777905070127ebb3ce4ffb71dc",
+    "replications.csv.gz": "2b13b09cfdfbd4c56d1866511f825f4aebb176a101ea4ef858edb27d515475d8"
+  },
+  "checks": {
+    "frozen_checksums": "ok",
+    "manifest_hashes": "ok",
+    "estimates_equal_frozen": "ok"
+  },
+  "corrections": "docs/errata.md",
+  "outputs": [
+    "contrast_distributions.png",
+    "cost_perspectives.png",
+    "cost_perspectives_reference.csv",
+    "effects_presented.csv",
+    "effects_secondary_presented.csv",
+    "policy_means.png",
+    "sensitivity_labelled.png"
+  ]
+}

@@ -196,9 +196,38 @@ message; the frozen wording is in `experiment_protocol.md`):
 12. **Approval:** freeze, tag `protocol-v1` and run the final evaluation once the conditions are
     met. Do not start Milestones 4–5 before the Milestone 3 results are reviewed.
 
+## Milestone 3 review and authorisation of Milestones 4–5 (owner, 2026-12-13)
+Recorded as written by the owner (condensed headings; wording of the decisions unchanged):
+
+- "The frozen Milestone 3 evaluation is accepted in principle. The negative reservation and
+  interaction effects are legitimate research findings. Do not modify the model to produce more
+  favourable results."
+- **Preserve the frozen experiment:** frozen commit e908ec4, original protocol and scenario
+  specifications, seeds 10001–10200, manifests and file hashes, replication-level results,
+  analysis outputs, failure and exclusion records, documented limitations. "Do not rerun the
+  final simulations, overwrite their results, modify the frozen protocol or reuse the final
+  evaluation seeds to optimize new policies." Verify checksums before and after.
+- **Presentation corrections** in a separately versioned layer, documented in an errata file:
+  sensitivity-plot labels; no 1 pp threshold on EUR and tonne-km; units and labels. Clarify that
+  zero forecast error does not remove quality misclassification.
+- **Milestone 4:** interpret existing findings: allocation explanations, rejection reasons,
+  cancellation explanations, binding lock-in diagnostics, group comparisons, uncertainty-aware
+  summaries, cost and environmental trade-offs. Distinguish observed lock-in events from causal
+  contribution. Do not claim fairness achieved or regulatory Responsible-AI compliance. No new
+  optimisation or fairness-aware policies in the frozen evaluation.
+- **Milestone 5:** a Streamlit dashboard (overview, scientific results, economic trade-offs,
+  sensitivity, fairness and transparency, interactive simulation separated from the benchmark and
+  not defaulting to the protected seeds); no universal policy recommendation; a README for a
+  selection committee; a technical report; a future-research roadmap (documented, not
+  implemented, requiring a new protocol and unused seeds); final verification; a pull request to
+  main, keeping the `protocol-v1` tag issue separate; CV and interview materials without
+  fabricated contributions or answers to the owner's exercises.
+- "Stop before undertaking new scientific experiments."
+
 ## Independent exercises
 | Milestone | Exercise | Owner's attempt | Date |
 |---|---|---|---|
 | 0 | Why could P2 show no benefit over P0 without an earliest-acceptance week? | _not submitted_ | |
 | 1 | See `docs/exercises/milestone1.md` | _not submitted_ | |
 | 2 | See `docs/exercises/milestone2.md` | _not submitted_ | |
+| 3 | Reservation penalty under perfect forecasts (`docs/exercises/milestone3.md`) | _not submitted_ | |

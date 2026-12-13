@@ -90,14 +90,15 @@ chosen by the owner, not a real-world materiality judgement.
 metric. For cost per tonne (EUR) and tonne-km that label ("exceeds practical threshold") is
 meaningless, because 0.01 EUR or 0.01 tonne-km is not a meaningful threshold. Only the sign and
 CI of those rows should be read. This is a labelling flaw in the frozen analysis code, not a
-change to any estimate. It is recorded here instead of being fixed after the run.
+change to any estimate. The frozen outputs are kept as they are; the corrected labels are in the
+separate presentation layer `results/presentation/v1/` (see `docs/errata.md`, E2).
 
 ## 3. Sensitivity, horizon and stress analyses (exploratory, unadjusted 95% CIs)
 
 All effects are on the primary metric, in pp, with the same 200 environments (common random
 numbers). Sign changes and differences are described only **between the tested levels**. No
-tipping point is estimated. Plot: `sensitivity.png`. Its rows are ordered as in the tables below,
-but the y-axis level labels are missing; this table is the readable version.
+tipping point is estimated. The original `sensitivity.png` lacks level labels; the labelled
+version is `results/presentation/v1/sensitivity_labelled.png` (`docs/errata.md`, E1).
 
 | Factor: level | Reservation | Hub | Interaction |
 |---|---|---|---|
@@ -150,8 +151,9 @@ pattern checks (§6).
 - *Forecast error.* The reservation penalty grows with forecast error: −1.28 (0×), −1.72 (0.5×),
   −2.74 (1×) and −4.70 pp (2×). **The reservation effect is negative even with zero forecast
   error.** Its harm in this model is therefore not only a forecast-accuracy problem. The forecast
-  sweep is *bundled*: it scales the announcement-error σ and the delay mean together, so the two
-  channels cannot be separated in this run.
+  sweep is *bundled*: it scales the quantity-error σ and the mean supply delay together, so the two
+  channels cannot be separated in this run. Grade misclassification (probability 0.15) is **not**
+  removed at 0×; it is varied separately (errata E4).
 - *Hub cost.* Higher hub cost removes the hub benefit, because hub lots carry their accumulated
   cost and are rejected by requests' cost caps. The hub *routing* rule is cost-blind: material is
   still sent to hubs. At 4× cost the unattributed hub cost is about 79,000 EUR per environment for
@@ -310,7 +312,8 @@ diagnostics; they are not validation.
 3. **The warm-up of 24 weeks is an approximation.** Hub inventory reached about 79–84% of its
    evaluation mean in the long-storage scenarios (protocol §3), so early cohort requests there face
    slightly emptier hubs.
-4. **Bundled forecast sweep.** Announcement error and delay were varied together.
+4. **Bundled forecast sweep.** Quantity error and supply delay were varied together; grade
+   misclassification stayed at 0.15 throughout that sweep.
 5. **Lock-in excludes announcement-stage blocking.** The fairness strata are confounded by request
    size. Fairness results are descriptive only, and the group sizes are small in high-quantity
    bands.
@@ -318,7 +321,8 @@ diagnostics; they are not validation.
    before the freeze. PC results are not confirmatory.
 7. **Labelling flaw.** The automatic 1 pp label is meaningless for the EUR and tonne-km rows (§2).
    The y-axis level labels are missing in `sensitivity.png`. Both flaws are in the frozen analysis
-   code and were not changed after the run.
+   code and were not changed after the run; corrected presentations are in
+   `results/presentation/v1/` (`docs/errata.md`).
 8. **Exploratory multiplicity.** About 114 exploratory estimates use unadjusted 95% CIs. Some
    intervals that exclude zero would be expected by chance even if no real effect existed.
 9. **Remote tag not created** (proxy refusal). The frozen identity is the commit hash e908ec4,

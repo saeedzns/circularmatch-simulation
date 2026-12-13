@@ -1,4 +1,4 @@
-"""Command-line entry point: ``python -m circularmatch.cli {toy,toy2,run} ...``."""
+"""Command-line entry point: ``python -m circularmatch.cli {toy,toy2,run,...} ...``."""
 
 from __future__ import annotations
 
@@ -34,7 +34,19 @@ def main(argv: list[str] | None = None) -> None:
     exp.add_argument("--confirm-final", action="store_true")
     ana = sub.add_parser("analyse", help="tables, plots and summary for a result directory")
     ana.add_argument("run_dir")
+    sub.add_parser("verify-frozen", help="check frozen result checksums and presented values")
+    sub.add_parser("present", help="build the versioned presentation layer (never overwrites)")
     args = parser.parse_args(argv)
+
+    if args.cmd in ("verify-frozen", "present"):
+        from . import presentation as P
+
+        if args.cmd == "present":
+            print(P.build())
+            return
+        problems = P.verify_checksums() + P.verify_manifest_hashes() + P.verify_against_frozen()
+        print("\n".join(problems) if problems else "frozen results unchanged; presented values OK")
+        raise SystemExit(1 if problems else 0)
 
     if args.cmd == "experiment":
         from .experiments import SCENARIOS, run_experiment
