@@ -231,3 +231,4 @@ Recorded as written by the owner (condensed headings; wording of the decisions u
 | 1 | See `docs/exercises/milestone1.md` | _not submitted_ | |
 | 2 | See `docs/exercises/milestone2.md` | _not submitted_ | |
 | 3 | Reservation penalty under perfect forecasts (`docs/exercises/milestone3.md`) | _not submitted_ | |
+| 4–5 | Programming and statistics (`docs/exercises/milestone4_5.md`) | _not submitted_ | |

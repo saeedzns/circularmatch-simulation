@@ -225,3 +225,47 @@ as AI-assisted recommendations reviewed and approved by the owner). Pre-freeze w
 - Results commit 990cf67: tests 1021 passed, ruff clean; CI run 49051020999 **success**; remote
   hash verified.
 - Milestones 4–5 not started.
+
+## Milestones 4–5 — Responsible decision support and research demonstrator (DELIVERED 2026-12-13, AWAITING OWNER REVIEW)
+The owner accepted the frozen Milestone 3 evaluation in principle and authorised Milestones 4–5
+within a fixed scope (recorded in `owner_contributions.md`). No simulation of the frozen
+evaluation was re-run, and no new scientific experiment was performed.
+
+- **Frozen results preserved.** `results/checksums/frozen_results.sha256` records the SHA-256 of
+  all 79 frozen result files.
+  - It was generated before any presentation work.
+  - The three run-file hashes equal the manifest's `results_sha256`.
+  - It was re-checked after the work (`sha256sum -c`, `cli verify-frozen`): unchanged.
+  - `requirements.lock` is unchanged; dashboard dependencies are in
+    `requirements-dashboard.lock`.
+- **Presentation layer v1** (`results/presentation/v1`, `presentation.py`) and `docs/errata.md`
+  (E1–E5).
+  - Labelled sensitivity plot.
+  - The 1 pp threshold label removed for EUR/t and tonne-km.
+  - Explicit units.
+  - Zero forecast error clarified: grade misclassification remains.
+  - Separate cost-perspective panels.
+  - All presented estimates and CIs equal the frozen values (tested).
+- **Milestone 4** (`explain.py`, `docs/decision_support.md`):
+  - an observe-only audit model (decisions identical, tested);
+  - structured request explanations with rejection reasons, cancellation explanations and
+    lock-in observations, the latter explicitly not causal;
+  - uncertainty-aware contrast statements, a trade-off table and group summaries;
+  - exploratory runs refuse seeds 10001–10200.
+- **Milestone 5** (`dashboard/app.py`):
+  - six sections; benchmark sections read the frozen results only;
+  - an exploratory simulation section with a seed guard;
+  - headless tests;
+  - screenshots of the running app in `docs/img/`.
+- **Documentation:** README rewritten; `docs/technical_report.md`, `docs/roadmap.md` (not
+  implemented), `docs/portfolio/`, `docs/exercises/milestone3.md` and `milestone4_5.md`
+  (unanswered).
+- **Verification** in a clean virtual environment (Python 3.12, `requirements.lock` +
+  `requirements-dashboard.lock`, editable install):
+  - `ruff check` and `ruff format --check` clean;
+  - `pytest -q`: 1062 passed;
+  - `cli verify-frozen` OK;
+  - toy examples OK;
+  - all 37 relative Markdown links resolve.
+- **`protocol-v1` tag:** still local only (push refused, HTTP 403). This is a separate issue
+  from this release; no remote tag existed before the final evaluation.

@@ -81,3 +81,16 @@ experiment seeds) × 4 policies (P0–P3), with EDF in addition for P0 and P3.
 | Comparison with real system data | **NOT PERFORMED**: no data |
 | Comparison with other models | Pattern-level only (PC1/PC2 vs S1), run on final seeds (`results.md` §6); this does not count as validation |
 | Model behaviour exploration / sensitivity | Frozen final evaluation run (commit e908ec4, 200 seeds, 39 scenarios); results in `results.md`. Behaviour exploration of the model, not validation |
+
+## 5. Verification of the presentation, explanation and dashboard layers (Milestones 4–5)
+These checks concern software correctness of layers built *on top of* the frozen results. They
+are not model validation.
+
+| Item | Technique | Result |
+|---|---|---|
+| Frozen results unchanged | SHA-256 of all 79 result files, recorded before any presentation work (`results/checksums/frozen_results.sha256`), plus the run manifest hashes; re-checked by tests, by `cli verify-frozen` and in CI | Unchanged (see `progress.md` for the run) |
+| Presented estimates equal frozen estimates | `presentation.verify_against_frozen` (all 117 primary and 18 secondary rows; tolerance 1e-12 after unit scaling) | Equal |
+| Corrected interpretation labels | Tests: share metrics keep the original category; the 6 EUR/t and tonne-km rows get "no practical threshold defined" | Pass |
+| Observe-only audit | `AuditedModel` vs `CircularMatchModel` for P0–P3: shipments, events and all metrics identical | Pass |
+| Protected seeds | Exploratory functions and the dashboard refuse seeds 10001–10200 | Pass |
+| Dashboard | Headless `streamlit.testing` for all six sections (no exceptions or errors); displayed confirmatory estimates and CIs equal the frozen values; protected-seed refusal; screenshots of the running app (`docs/img/`) | Pass |
