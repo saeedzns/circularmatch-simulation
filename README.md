@@ -297,5 +297,6 @@ streamlit run dashboard/app.py                          # dashboard
 | [docs/progress.md](docs/progress.md) | Progress log |
 | [docs/owner_contributions.md](docs/owner_contributions.md) | Owner decisions and AI-assistance record |
 | [docs/portfolio/](docs/portfolio/) | CV and interview preparation |
+| [docs/release_notes.md](docs/release_notes.md) | Release summary, verification report and `protocol-v1` tag status |
 
 License: MIT (see [LICENSE](LICENSE)).

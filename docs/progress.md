@@ -269,3 +269,19 @@ evaluation was re-run, and no new scientific experiment was performed.
   - all 37 relative Markdown links resolve.
 - **`protocol-v1` tag:** still local only (push refused, HTTP 403). This is a separate issue
   from this release; no remote tag existed before the final evaluation.
+
+## Portfolio release v1.0: final verification on `main` (2026-12-13)
+- The owner renamed the default branch to `main`, its only branch. `main` = `cae3dc0`, with 19
+  commits; frozen commit `e908ec4` is in its history.
+- **Checks:**
+  - 79/79 frozen checksums OK;
+  - `verify-frozen` OK;
+  - protocol, spec, `requirements.lock` and model code unchanged since `e908ec4`;
+  - ruff clean, 1062 tests passed;
+  - 37 relative links OK;
+  - 7 screenshots present and referenced.
+- **Obsolete branch reference** fixed in `CLAUDE.md`.
+- **`protocol-v1` publish attempted again** (git push and two GitHub API routes): all refused
+  with HTTP 403 by the session proxy. The tag remains local only. Owner commands are in
+  `docs/release_notes.md`.
+- Release summary and verification report: `docs/release_notes.md`.

@@ -32,6 +32,7 @@ python -m circularmatch.cli toy
 ```
 
 ## Workflow
-- Develop on the session's `claude/...` branch; push with `git push -u origin <branch>`.
+- The repository's only branch is `main` (renamed by the owner on 2026-12-13 from the former
+  session branch). Commit to the branch the owner authorises; push with `git push -u origin <branch>`.
 - After each milestone: tests → update `docs/progress.md` → commit → verify remote hash →
   plain-English explanation → one exercise for the owner.
